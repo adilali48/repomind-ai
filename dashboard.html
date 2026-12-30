@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RepoMind AI · Repository dashboard</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0a0e14;--panel:#111720;--line:#27303e;--fog:#9eacbf;--mint:#5ae6ba;--purple:#b09afb;--blue:#71b3ff}
+body{margin:0;background:var(--bg);color:#edf2fa;font:14px/1.5 system-ui,sans-serif}
+button,select,input{background:#18212d;color:inherit;border:1px solid #323e4f;border-radius:8px;padding:9px 13px;font:inherit;min-width:0;max-width:100%}
+button,select{cursor:pointer}button:hover,button:focus-visible{border-color:var(--mint);color:var(--mint)}
+button:disabled{opacity:.6}input:focus,select:focus{outline:1px solid var(--mint)}
+header{background:#0e131b;border-bottom:1px solid var(--line)}
+.wrap{width:min(1340px,93%);margin:auto}
+.flex,nav,.row,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{min-height:70px;gap:25px}
+nav strong{font-size:20px;letter-spacing:-.7px;display:flex;gap:7px;align-items:center;margin-right:22px}
+nav button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:23px 0 21px;background:none;color:var(--fog)}
+nav button.active{border-color:var(--mint);color:var(--mint)}
+.tag{margin-left:auto;border-radius:20px;font-size:12px;border:1px solid #295046;color:var(--mint);background:#102820;padding:4px 11px}
+.mint{color:var(--mint)}.purple{color:var(--purple)}.blue{color:var(--blue)}
+.row{justify-content:space-between}
+main{padding:27px 0 45px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-1.1px}h2{font-size:16px;letter-spacing:-.3px;font-weight:600}
+p,small,.muted{color:var(--fog)}small{font-size:12px}
+code,.mono,pre{font:13px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.primary{background:var(--mint);color:#07251f;font-weight:650;border-color:transparent}
+.primary:hover{background:#91f6d5;color:#07251f}
+.stats,.grid{display:grid;gap:16px;margin-top:20px}
+.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:minmax(0,2.15fr) minmax(310px,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0;overflow:hidden}
+.pad,.stat{padding:19px 21px}.stat{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat b{font-size:30px;line-height:1.25;display:block;margin-top:5px;font-weight:600}
+.stat svg{width:24px;height:24px}
+.stat i{width:43px;height:43px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 10%,transparent)}
+.top{padding:16px 20px;border-bottom:1px solid var(--line)}
+#map{height:394px;position:relative;background:radial-gradient(#25303d 1px,transparent 1px) 0 0/19px 19px,radial-gradient(ellipse at center,#15212a,#0d131d)}
+#canvas{width:100%;height:100%;cursor:grab;touch-action:none}
+.node{cursor:pointer}.node:hover rect,.node:focus rect{stroke-width:3}
+.tools{position:absolute;bottom:13px;left:15px;gap:4px}.tools button{padding:5px 10px;font-size:13px}
+.legend{font-size:12px;color:var(--fog);gap:14px}.legend b,.file b{display:inline-block;border-radius:50%;background:currentColor;width:7px;height:7px;margin-right:5px;font-size:0}.file b{border-radius:2px}.file small{white-space:nowrap}
+#list{overflow:auto;max-height:300px}.file{display:flex;align-items:center;text-align:left;width:100%;gap:10px;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px 8px}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.file.selected{background:#152f2c;color:var(--mint)}
+.file small{font-size:11px}
+#search{width:100%;margin:12px 0}
+.tabs{display:flex;gap:7px;margin-bottom:9px}.tabs button{font-size:12px;padding:5px 11px;color:var(--fog)}
+.tabs .active{color:var(--mint);background:#17332d;border-color:#325950}
+#path{overflow-wrap:anywhere;color:var(--mint)}
+#context{border-top:1px solid var(--line);padding:13px 19px;min-height:77px}
+#context .row{gap:8px}
+#focus{max-width:min(260px,85vw);font-family:monospace}
+#report .card,#assistant .card,#benchmark .card{margin-top:20px}
+#report button{margin:5px 0}
+#report .mono{margin-bottom:14px}
+#messages{height:clamp(300px,52vh,610px);overflow:auto;padding:20px}
+.msg{background:#1b2532;border-radius:12px;padding:15px;margin-bottom:14px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content}
+.user{background:#183932;margin-left:auto;color:#bcfce7}
+details{margin-top:8px}summary{cursor:pointer;color:var(--blue)}pre{white-space:pre-wrap;color:#c5d7ea}
+form{padding:18px;border-top:1px solid var(--line)}form input{flex:1}
+#prompts button{font-size:13px}
+.bar{height:10px;overflow:hidden;border-radius:12px;background:#273442;margin:7px 0 19px}.bar div{height:100%;border-radius:12px}
+#bars{margin-top:24px}
+#warning{white-space:pre-wrap;color:#ffcf82;overflow-wrap:anywhere}
+#caption{margin-top:4px}
+#benchText{font-size:16px;margin-top:15px;line-height:1.8}
+#benchTitle{font-size:20px}
+#benchCard{display:flex;flex-direction:column;justify-content:center}
+#score{font-size:48px;letter-spacing:-2px}
+#benchFooter{margin-top:16px}
+#paths{max-height:62vh;overflow:auto}
+#mapCard:fullscreen{display:flex;flex-direction:column}#mapCard:fullscreen #map{flex:1}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.stat i{display:none}nav{gap:14px}.tag{display:none}.stat{padding:14px}#list{max-height:220px}}
+@media(max-width:620px){nav{gap:0;justify-content:space-between;padding-top:12px}nav strong{width:100%;font-size:18px}nav button{font-size:13px;padding:12px 0}
+.stats{grid-template-columns:1fr 1fr;gap:9px}.stat i{display:grid;width:32px;height:32px}.stat svg{width:19px}.stat{font-size:12px;padding:12px}.stat b{font-size:24px}
+main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map{height:335px}.msg{max-width:100%}form{padding:10px}.flex{gap:7px}.row{gap:9px}#focus{max-width:55vw}#messages{padding:10px}}
+</style>
+<header><nav class="wrap">
+<strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
+<button data-page="overview" class="active">Overview</button><button data-page="report">Impact</button><button data-page="assistant">Assistant</button><button data-page="benchmark">Benchmark</button>
+<span class="tag" id="mode"></span>
+</nav></header>
+<main class="wrap">
+<div class="row"><div><h1 id="heading">Repository overview</h1><p id="caption"></p></div>
+<div class="flex" id="actions"><select id="focus" aria-label="Module to analyze"></select><button class="primary" id="export">↓ Export JSON</button></div></div>
+<p id="warning"></p>
+<section id="overview">
+<div id="stats" class="stats"></div>
+<div class="grid">
+<div class="card" id="mapCard">
+<div class="row top"><h2>Dependency map</h2><div class="flex legend"><span><b class="mint">●</b> Focus</span><span><b class="blue">●</b> Dependent</span><span><b class="purple">●</b> Test</span></div></div>
+<div id="map"><svg id="canvas" aria-label="Impact paths">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#60869b"/></marker></defs>
+<g id="scene"></g></svg>
+<div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="expand">Expand</button></div></div>
+<div id="context"><div class="row"><small id="contextTitle">Impact path</small><button id="refocus">Analyze this file</button></div><div id="path" class="mono"></div></div>
+</div>
+<div class="card pad"><div class="row"><h2>Module explorer</h2><small id="count"></small></div>
+<input id="search" type="search" placeholder="Search files…" aria-label="Search files">
+<div class="tabs"><button class="active" data-filter="all">All</button><button data-filter="affected">Affected</button><button data-filter="tests">Tests</button></div>
+<div id="list" title="Number of direct importers"></div></div></div>
+</section>
+<section id="report" hidden><div class="card pad"><h2>Recommended tests</h2><div id="suggestions"></div></div>
+<div class="card pad"><h2>Shortest impact paths</h2><p>Arrows point to modules that import the preceding module.</p><div id="paths"></div></div></section>
+<section id="assistant" hidden><div class="card"><div class="top"><h2 id="assistantTitle"></h2><p id="help"></p></div><div id="messages" aria-live="polite"></div>
+<div id="prompts" class="flex pad"></div>
+<form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
+<section id="benchmark" hidden><div class="grid">
+<div class="card pad"><div class="row"><h2 id="benchTitle">Test prioritization</h2>
+<select id="metric" aria-label="Ranking metric"><option value="recall">Recall</option><option value="precision">Precision</option><option value="f1">F1 score</option><option value="average_precision">Average precision</option></select></div>
+<div id="bars"></div><p>Top fifth per cycle, rounded up. Average precision uses all scores.</p></div>
+<div class="card pad" id="benchCard"><small>VALIDATION WINNER · RECENT FAILURE RATE</small><b class="mint" id="score"></b><h2>held-out failures caught</h2><p id="benchText"></p></div></div>
+<p id="benchFooter">ABB Paint Control · Historical CI experiment. These results do not estimate risk for the selected repository.</p></section>
+</main>
+<script id="payload" type="application/json">DASHBOARD_PAYLOAD</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('payload').textContent);
+const files=Object.keys(data.imports).sort(),tests=new Set(data.tests),reverse=new Map(files.map(f=>[f,[]]));
+for(const f of files) for(const dep of data.imports[f])reverse.get(dep).push(f);
+const focusBox=$('focus'),scene=$('scene'),svg=$('canvas');
+let root=data.selected,paths,chosen,selectedTests,filter='all',zoom=1,x=0,y=0,drag=null;
+const el=(tag,label,cls='')=>{const e=document.createElement(tag);e.textContent=label;e.className=cls;return e};
+const button=(label,fn)=>{const b=el('button',label);b.onclick=fn;return b};
+const short=f=>f.split('/').pop();
+const fmt=n=>n.toLocaleString('en-US');
+const colors=['#5ae6ba','#71b3ff','#b09afb','#f2b570'];
+const icons=['M3 5h7l2 3h9v12H3Z','M6 3v18M6 12h7a4 4 0 0 0 4-4V4M3 6l3-3 3 3M14 7l3-3 3 3','M9 3h6M10 3v7L4 20h16l-6-10V3M8 14h8','M8 5 2 12l6 7M16 5l6 7-6 7M14 3l-4 18'];
+function shape(parent,tag,attrs,label=''){
+ const e=document.createElementNS(svg.namespaceURI,tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+ e.textContent=label;parent.append(e);return e;
+}
+function stats(){
+ $('stats').replaceChildren();
+ [['Python modules',files.length],['Affected files',paths.size-1],['Suggested tests',selectedTests.length],['Code symbols',data.symbols.length]].forEach(([label,value],i)=>{
+  const card=el('div','','card stat'),info=el('div',''),icon=el('i','');
+  info.append(el('span',label,'muted'),el('b',fmt(value)));icon.style.color=colors[i];
+  const s=shape(icon,'svg',{viewBox:'0 0 24 24',stroke:'currentColor','stroke-width':1.7,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});
+  shape(s,'path',{d:icons[i]});card.append(info,icon);$('stats').append(card);
+ });
+}
+function trace(f){
+ const result=new Map([[f,[f]]]);
+ for(const [file,path] of result)for(const p of reverse.get(file))if(!result.has(p))result.set(p,[...path,p]);
+ return result;
+}
+function setRoot(f){
+ root=f;focusBox.value=f;paths=trace(f);selectedTests=[...paths.keys()].filter(p=>tests.has(p));
+ stats();draw();list();report();
+}
+function list(){
+ const filtered=files.filter(f=>f.toLowerCase().includes($('search').value.toLowerCase())&&
+ (filter==='all'||(filter==='tests'?tests.has(f):paths.has(f)&&f!==root)));
+ $('list').replaceChildren();$('count').textContent=filtered.length+' files';
+ if(!filtered.length)$('list').append(el('p','No files match this filter.'));
+ for(const f of filtered){
+  const b=button('',()=>setRoot(f));b.className='file'+(root===f?' selected':'');b.title=f;
+  b.append(el('b',tests.has(f)?'◇':'⌘',tests.has(f)?'purple':'blue'),el('span',f,'mono'),el('small',reverse.get(f).length+' in'));
+  $('list').append(b);
+ }
+}
+function inspect(f){
+ chosen=f;
+ for(const g of scene.querySelectorAll('.node'))g.querySelector('rect').setAttribute('stroke-width',g.dataset.path===f?2.5:1);
+ $('contextTitle').textContent=f===root?'Focus module · '+reverse.get(f).length+' direct importers':'Impact path';
+ $('path').textContent=paths.get(f).join('  →  ');
+ $('refocus').hidden=f===root;
+}
+const narrow=window.matchMedia('(max-width:620px)');
+narrow.onchange=()=>{const prev=chosen;draw();inspect(prev)};
+function draw(){
+ scene.replaceChildren();
+ const levels=[],pos=new Map();
+ for(const [f,path] of paths)(levels[path.length-1]??=[]).push(f);
+ levels.forEach((group,i)=>group.forEach((f,j)=>pos.set(f,[i*267,(j-(group.length-1)/2)*86])));
+ if(narrow.matches){
+  let i=0;
+  function branch(f,depth){
+   pos.set(f,[depth*27,i++*65]);
+   for(const child of reverse.get(f))if(paths.get(child)?.at(-2)===f)branch(child,depth+1);
+  }
+  branch(root,0);
+ }
+ for(const [f,chain] of paths){
+  if(chain.length===1)continue;
+  const [a,b]=pos.get(chain.at(-2)),[c,d]=pos.get(f);
+  shape(scene,'path',{d:narrow.matches?'M'+(a+12)+' '+(b+27)+' V'+d+' H'+(c-2):'M'+(a+192)+' '+b+' C'+(a+231)+' '+b+' '+(c-39)+' '+d+' '+(c-2)+' '+d,stroke:'#60869b','stroke-width':1.7,fill:'none','marker-end':'url(#arrow)'});
+ }
+ for(const [f,[a,b]] of pos){
+  const kind=f===root?0:tests.has(f)?2:1,color=colors[kind];
+  const g=shape(scene,'g',{class:'node',role:'button',tabindex:0,'aria-label':f,transform:'translate('+a+' '+b+')'});
+  g.dataset.path=f;
+  shape(g,'title',{},f);shape(g,'rect',{y:-27,width:192,height:54,rx:10,fill:['#10332f','#13283f','#251f3c'][kind],stroke:color});
+  shape(g,'circle',{cx:15,cy:-8,r:3.5,fill:color});
+  shape(g,'text',{x:25,y:-4,fill:color,'font-size':10,'letter-spacing':1.2,'font-weight':600},['FOCUS','DEPENDENT','TEST'][kind]);
+  const name=short(f);shape(g,'text',{x:12,y:15,fill:'#ebf1fa','font-family':'monospace','font-size':13},name.length>21?'…'+name.slice(-20):name);
+  g.onclick=()=>inspect(f);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();inspect(f)}};
+ }
+ inspect(root);fit();
+}
+function move(){scene.setAttribute('transform','translate('+x+' '+y+') scale('+zoom+')')}
+function fit(){
+ if(!svg.clientWidth)return;
+ $('map').style.height=narrow.matches?Math.min(590,Math.max(250,paths.size*62+65))+'px':'';
+ const b=scene.getBBox();
+ zoom=Math.min(1.18,(svg.clientWidth-34)/b.width,(svg.clientHeight-70)/b.height);
+ x=svg.clientWidth/2-(b.x+b.width/2)*zoom;y=svg.clientHeight/2-10-(b.y+b.height/2)*zoom;move();
+}
+function resize(factor,cx=svg.clientWidth/2,cy=svg.clientHeight/2){
+ const next=Math.min(4,Math.max(.005,zoom*factor));
+ x=cx+(x-cx)*next/zoom;y=cy+(y-cy)*next/zoom;zoom=next;move();
+}
+svg.onwheel=e=>{e.preventDefault();const box=svg.getBoundingClientRect();resize(e.deltaY<0?1.15:1/1.15,e.clientX-box.left,e.clientY-box.top)};
+svg.onpointerdown=e=>{if(!e.target.closest('.node')){svg.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]}};
+svg.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];move()}};
+svg.onlostpointercapture=()=>drag=null;
+$('fit').onclick=fit;$('plus').onclick=()=>resize(1.3);$('minus').onclick=()=>resize(1/1.3);
+$('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('mapCard').requestFullscreen();
+if(!document.fullscreenEnabled)$('expand').hidden=true;
+document.onfullscreenchange=()=>{$('expand').textContent=document.fullscreenElement?'Exit':'Expand';fit()};
+window.onresize=fit;
+$('refocus').onclick=()=>setRoot(chosen);
+function report(){
+ $('suggestions').replaceChildren();$('paths').replaceChildren();
+ if(!selectedTests.length)$('suggestions').append(el('p','No matching tests in the import graph. Run the full suite.'));
+ for(const f of selectedTests)$('suggestions').append(el('div',f,'mono purple'));
+ if(paths.size===1)$('paths').append(el('p','No indexed module imports this file.'));
+ for(const [f,chain] of paths)if(f!==root){
+  $('paths').append(button(f,()=>{page('overview');inspect(f)}),el('div',chain.join(' → '),'mono muted'));
+ }
+}
+$('export').onclick=()=>{
+ const output={module:root,imports:data.imports[root],paths:Object.fromEntries([...paths].slice(1)),suggested_tests:selectedTests,warnings:data.warnings};
+ const a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'}));
+ a.download=short(root)+'-impact.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function localAnswer(q){
+ const file=files.find(p=>q.split(/[^\w./]+/).map(v=>v.replace(/\.$/,'')).includes(p));
+ if(file){
+  const reach=trace(file);
+  return {answer:[file+' · '+(reach.size-1)+' potential dependents',...[...reach.values()].slice(1).map(p=>p.join(' → '))].join('\n')};
+ }
+ const words=q.toLowerCase().match(/[a-z0-9_]+/g)||[];
+ const matches=data.symbols.filter(b=>words.includes(b.name.split('.').pop().toLowerCase()));
+ if(!matches.length)return {answer:'Enter an exact function name or a file path from the explorer.'};
+ const b=matches[0],symbol=b.name.split('.').pop();
+ const callers=data.symbols.filter(s=>s.calls.includes(symbol)&&(s.file===b.file||data.imports[s.file].includes(b.file)));
+ const refs=[...new Set([...matches,...callers])].slice(0,8);
+ return {answer:b.name+' · '+b.file+':'+b.line+'–'+b.end+
+ (b.calls.length?'\nCalls in this block: '+b.calls.join(', '):'')+
+ (callers.length?'\nPossible callers: '+callers.map(s=>s.name).join(', '):''),
+ sources:refs.map(s=>({symbol:s.name,location:s.file+':'+s.line+'–'+s.end}))};
+}
+function message(text,user=false){
+ const node=el('div',text,'msg'+(user?' user':''));
+ $('messages').append(node);$('messages').scrollTop=$('messages').scrollHeight;return node;
+}
+async function ask(q){
+ if(!q||$('question').disabled)return;
+ $('question').value='';$('question').disabled=true;message(q,true);
+ const box=message('Searching…');
+ try{
+  let r;
+  if(data.live){
+   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-RepoMind':'1'},body:JSON.stringify({question:q})});
+   if(!response.ok)throw Error();
+   r=await response.json();
+  }else r=localAnswer(q);
+  box.textContent=r.answer;
+  for(const [i,s] of (r.sources||[]).entries()){
+   const ref='['+(i+1)+'] '+s.symbol+' · '+s.location;
+   if(s.snippet){
+    const details=el('details','');details.append(el('summary',ref),el('pre',s.snippet+(s.truncated?'…':'')));box.append(details);
+   }else box.append(el('div',ref,'mono blue'));
+  }
+  for(const warning of r.warnings||[])box.append(el('p',warning));
+ }catch{box.textContent='Cannot reach the local assistant. Check the dashboard server.'}
+ finally{$('question').disabled=false;box.scrollIntoView({block:'nearest'});$('question').focus({preventScroll:true})}
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();ask($('question').value.trim())};
+function chart(){
+ const names={graph:'Graph neural network',logistic:'Logistic regression',recent_rate:'Recent failure rate',xgboost:'XGBoost',forest:'Random forest'};
+ const results=data.benchmark.test,key=$('metric').value;
+ const rows=Object.entries(results).sort((a,b)=>b[1][key]-a[1][key]);
+ $('bars').replaceChildren();
+ for(const [model,score] of rows){
+  const row=el('div','','row'),bar=el('div','','bar'),fill=el('div','');
+  row.append(el('span',names[model]),el('b',(100*score[key]).toFixed(2)+'%'));
+  fill.style.width=(100*score[key]/rows[0][1][key])+'%';fill.style.background=model==='recent_rate'?colors[0]:colors[1];
+  bar.append(fill);$('bars').append(row,bar);
+ }
+ $('bars').append(el('small','Bars scaled to the highest value for this metric.'));
+ const best=results[data.benchmark.selected_on_validation],counts=data.benchmark.counts.test;
+ $('score').textContent=best.caught+' / '+counts.failures;
+ $('benchText').textContent=fmt(best.selected)+' of '+fmt(counts.pairs)+' test opportunities were selected. '+(counts.failures-best.caught)+' failures were missed.';
+}
+$('metric').onchange=chart;
+const titles={overview:'Repository overview',report:'Change impact',assistant:'Code assistant',benchmark:'ML benchmark'};
+function page(id){
+ for(const p of Object.keys(titles))$(p).hidden=p!==id;
+ for(const btn of document.querySelectorAll('[data-page]'))btn.classList.toggle('active',btn.dataset.page===id);
+ $('heading').textContent=titles[id];
+ $('caption').textContent=id==='benchmark'?'ABB Paint Control  /  Held-out cycles 282–352':data.name+'  /  Python import analysis';
+ $('actions').style.display=['overview','report'].includes(id)?'flex':'none';
+ if(id==='overview')draw();
+ if(id==='assistant'){
+  $('prompts').replaceChildren();
+  const item=data.symbols.find(b=>b.file===root&&!b.name.startsWith('_'))||data.symbols[0];
+  const prompts=['What depends on '+root+'?'];
+  if(item)prompts.push('Who calls '+item.name.split('.').pop()+'?');
+  for(const q of prompts)$('prompts').append(button(q,()=>ask(q)));
+ }
+}
+for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>page(b.dataset.page);
+for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>{
+ filter=b.dataset.filter;for(const btn of document.querySelectorAll('[data-filter]'))btn.classList.toggle('active',btn===b);list();
+};
+for(const f of files)focusBox.add(new Option(f,f));
+focusBox.onchange=()=>setRoot(focusBox.value);
+$('search').oninput=list;
+$('mode').textContent=data.live?'● Local server':'● Offline snapshot';
+$('warning').textContent=data.warnings.join('\n');
+$('assistantTitle').textContent=data.live?'Local Python assistant':'Offline symbol search';
+$('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search exact function names or file paths. Free-form questions require the local server.';
+message('Choose a question below or enter a symbol from '+data.name+'.');
+setRoot(root);chart();page('overview');
+</script>
+</html>

@@ -4,6 +4,28 @@
 
 RepoMind traces imports backwards from a changed file and shows a shortest path to each potential dependent. The first milestone is a local, deterministic baseline for a study of regression prediction. A separate [CI ranking experiment](ml/README.md) compares four trained models with a recent failure rate baseline. The Git analyzer still uses static imports.
 
+## Explore the dashboard
+
+![RepoMind dashboard with dependency paths and suggested test counts](docs/dashboard.png)
+
+Run these commands from the repository root with Python 3.12. The dashboard uses the standard library.
+
+```bash
+python dashboard.py . --focus repomind.py
+```
+
+Open [the local dashboard](http://127.0.0.1:8765/) in a browser. Pick a module to preview a change. Select a graph node to inspect its shortest import path, open **Impact** for suggested tests, or export the current analysis as JSON. The graph shows one shortest path per dependent. Reloading uses the same snapshot. Restart the process to pick up source edits.
+
+- **Assistant** uses the Python code assistant in server mode. Try "Who calls reverse_graph?" and expand a reference to see source. Pass `--model MODEL_NAME` only with a trusted local chat service.
+- **Benchmark** compares the saved ABB experiment independently of the selected module.
+- **Offline** mode supports the map, filters, JSON export, benchmark and exact file or symbol lookup. Generate a new file with the command below.
+
+```bash
+python dashboard.py . --out dashboard-demo.html
+```
+
+Use a single Python import root. For the checkout example, run `python dashboard.py examples/shop --focus pricing.py`. The local server binds to 127.0.0.1 and can return source snippets. Keep it local. The HTML export includes filenames, symbol names, call expressions and parser warnings. Inspect it before sharing.
+
 ## Ask the codebase
 
 Run these commands from the repository root with Python 3.12. No API key or installation is required.
@@ -113,4 +135,4 @@ python -m unittest discover -s examples/shop -v
 - [x] **Code assistant** — explore Python definitions, possible callers and import paths with optional local generation.
 - [ ] **Training data** — expand coverage with verified pass-to-fail examples and independent holdout commits.
 - [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
-- [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.
+- [x] **Dashboard** — explore change impact, query code and review benchmark results in separate views.
