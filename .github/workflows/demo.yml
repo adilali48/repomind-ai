@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Test GitHub importer
+        run: node --test web/github.test.cjs
       - name: Run core tests
         run: |
           python -m unittest discover -s tests -v

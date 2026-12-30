@@ -46,3 +46,9 @@ flowchart TD
 The final container serves a single generated page on port 8080 as an unprivileged user. GitHub Pages hosts the HTML artifact only. Neither exposes the Python assistant endpoint. Static reports include repository paths, symbols, call expressions and any parser warnings. Review these before publishing a report from another codebase.
 
 The local application builds its index at startup and listens on 127.0.0.1. Restart it to rescan. Its optional model client sends evidence to a user-selected service on the same host. Review that service's logging and forwarding settings first.
+
+## Public GitHub import
+
+The dashboard also includes a browser-only importer. A paste resolves the latest commit on the default branch, retrieves the recursive tree and downloads regular Python blobs by commit SHA from GitHub. It skips symlinks and hidden directories. Six concurrent requests share a cancellation signal. A replacement graph becomes active only after all selected files have been read. No credentials, Python execution or hosted analysis server are involved.
+
+The browser parser and Python AST scanner are separate implementations. Imported modules use Lezer syntax trees, including a src layout heuristic. Snapshot mode uses Python AST data generated at build time. The ABB benchmark remains independent of both.

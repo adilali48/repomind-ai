@@ -4,7 +4,18 @@
 
 **Which Python tests should run first after a code change?** RepoMind traces import paths to affected modules, suggests test files and shows the evidence behind each recommendation. It can compare two Git revisions, including dependencies that disappeared when a module was deleted.
 
-## Try it in one minute
+## V2 · Analyze a GitHub link
+
+Paste a public repository URL into the [dashboard](https://adilali48.github.io/repomind-ai/). Try `https://github.com/adilali48/repomind-ai`. Pasting starts analysis automatically. If typing, press Enter or choose **Analyze**.
+
+The browser contacts GitHub directly without credentials, reads the default branch at a single commit, and parses Python files locally with the bundled [Lezer Python grammar](https://github.com/lezer-parser/python). It never runs repository code. **Reset demo** restores the original snapshot. Imported repositories use symbol lookup, including when the local Python server is running.
+
+- **Overview** shows a file-type summary, folders and the exact commit. For Python projects, the most imported module is selected first. Choose another file to recalculate its impact.
+- **Scope** covers conventional root and src layouts, relative imports and common test filenames. Dynamic imports and unusual layouts can be missed. Partial parses display a warning.
+- **Limits** are 350 importable Python files, 512 KiB per file and 8 MiB total. Larger projects and non-Python projects get a summary only. The previous graph stays labeled. Private repositories require a local checkout. GitHub rate limits apply.
+- **Verification** uses `node --test web/github.test.cjs` with Node 22+. Bundled parser licenses are included in `web/python.js`.
+
+## Explore the bundled example
 
 1. Open the [interactive dashboard](https://adilali48.github.io/repomind-ai/) and select `repomind.py`.
 2. Click a test node to see its shortest path. Open **Impact** to review all suggested tests or download JSON.

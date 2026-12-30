@@ -75,6 +75,13 @@ form{padding:18px;border-top:1px solid var(--line)}form input{flex:1}
 @media(max-width:620px){nav{gap:0;justify-content:space-between;padding-top:12px}nav strong{width:100%;font-size:18px}nav button{font-size:13px;padding:12px 0}
 .stats{grid-template-columns:1fr 1fr;gap:9px}.stat i{display:grid;width:32px;height:32px}.stat svg{width:19px}.stat{font-size:12px;padding:12px}.stat b{font-size:24px}
 main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map{height:335px}.msg{max-width:100%}form{padding:10px}.flex{gap:7px}.row{gap:9px}#focus{max-width:55vw}#messages{padding:10px}}
+#importer{padding:18px;margin-bottom:24px;background:linear-gradient(115deg,#112527,#111a25);border:1px solid #24403e;border-radius:14px}
+#importer label{font-weight:600}#repoUrl{flex:1;min-width:170px;background:#0b141c}
+#importRow{margin:10px 0 6px}#status{font-size:13px;overflow-wrap:anywhere}#status.error{color:#ffbb95}
+#summary{overflow-wrap:anywhere;line-height:1.8;margin-top:10px}
+#summary a{color:var(--mint)}
+#caption,#warning{overflow-wrap:anywhere}
+@media(max-width:620px){#repoUrl{flex-basis:100%}#importer{padding:13px}#importRow button{flex:1}}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
@@ -82,6 +89,15 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <span class="tag" id="mode"></span>
 </nav></header>
 <main class="wrap">
+<div id="importer">
+<div class="row"><label for="repoUrl">Analyze a public GitHub repository</label><small class="mint">V2 · In-browser analysis</small></div>
+<div class="flex" id="importRow">
+<input id="repoUrl" type="url" placeholder="https://github.com/owner/repository" autocomplete="off" spellcheck="false" maxlength="500">
+<button id="analyze" class="primary">Analyze</button><button id="resetRepo">Reset demo</button>
+</div>
+<p id="status" aria-live="polite">Paste a link to start automatically. Python imports are parsed in your browser.</p>
+<div id="summary" hidden></div>
+</div>
 <div class="row"><div><h1 id="heading">Repository overview</h1><p id="caption"></p></div>
 <div class="flex" id="actions"><select id="focus" aria-label="Module to analyze"></select><button class="primary" id="export">↓ Export JSON</button></div></div>
 <p id="warning"></p>
@@ -113,12 +129,13 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <div class="card pad" id="benchCard"><small>VALIDATION WINNER · RECENT FAILURE RATE</small><b class="mint" id="score"></b><h2>held-out failures caught</h2><p id="benchText"></p></div></div>
 <p id="benchFooter">ABB Paint Control · Historical CI experiment. These results do not estimate risk for the selected repository.</p></section>
 </main>
+<script>/* BUNDLE_python */</script>
+<script>/* BUNDLE_github */</script>
 <script id="payload" type="application/json">DASHBOARD_PAYLOAD</script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), data=JSON.parse($('payload').textContent);
-const files=Object.keys(data.imports).sort(),tests=new Set(data.tests),reverse=new Map(files.map(f=>[f,[]]));
-for(const f of files) for(const dep of data.imports[f])reverse.get(dep).push(f);
+const $=id=>document.getElementById(id),original=JSON.parse($('payload').textContent);
+let data=original,files,tests,reverse;
 const focusBox=$('focus'),scene=$('scene'),svg=$('canvas');
 let root=data.selected,paths,chosen,selectedTests,filter='all',zoom=1,x=0,y=0,drag=null;
 const el=(tag,label,cls='')=>{const e=document.createElement(tag);e.textContent=label;e.className=cls;return e};
@@ -232,7 +249,7 @@ function report(){
  }
 }
 $('export').onclick=()=>{
- const output={module:root,imports:data.imports[root],paths:Object.fromEntries([...paths].slice(1)),suggested_tests:selectedTests,warnings:data.warnings};
+ const output={repository:data.name,revision:data.sha||null,module:root,imports:data.imports[root],paths:Object.fromEntries([...paths].slice(1)),suggested_tests:selectedTests,warnings:data.warnings};
  const a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'}));
  a.download=short(root)+'-impact.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -317,14 +334,86 @@ for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>page(b.dat
 for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>{
  filter=b.dataset.filter;for(const btn of document.querySelectorAll('[data-filter]'))btn.classList.toggle('active',btn===b);list();
 };
-for(const f of files)focusBox.add(new Option(f,f));
 focusBox.onchange=()=>setRoot(focusBox.value);
 $('search').oninput=list;
-$('mode').textContent=data.live?'● Local server':'● Offline snapshot';
-$('warning').textContent=data.warnings.join('\n');
-$('assistantTitle').textContent=data.live?'Local Python assistant':'Offline symbol search';
-$('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search exact function names or file paths. Free-form questions require the local server.';
-message('Choose a question below or enter a symbol from '+data.name+'.');
-setRoot(root);chart();page('overview');
+function display(payload){
+ data=payload;
+ files=Object.keys(data.imports).sort();
+ tests=new Set(data.tests);
+ reverse=new Map(files.map(f=>[f,[]]));
+ for(const f of files)for(const dep of data.imports[f])reverse.get(dep).push(f);
+ focusBox.replaceChildren();
+ for(const f of files)focusBox.add(new Option(f,f));
+ $('search').value='';filter='all';
+ for(const btn of document.querySelectorAll('[data-filter]'))btn.classList.toggle('active',btn.dataset.filter==='all');
+ $('mode').textContent=data.sha?'GitHub · '+data.sha.slice(0,7):data.live?'Local server':'Demo snapshot';
+ $('warning').textContent=data.warnings.join('\n');
+ $('assistantTitle').textContent=data.live?'Local Python assistant':'Repository symbol search';
+ $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search exact function names or file paths. Free-form questions require the local server.';
+ $('messages').replaceChildren();
+ message('Choose a question below or enter a symbol from '+data.name+'.');
+ setRoot(data.selected);chart();page('overview');
+}
+const urlBox=$('repoUrl');
+let timer,active;
+function status(text,error=false){
+ $('status').textContent=text;
+ $('status').classList.toggle('error',error);
+}
+function cancel(){
+ clearTimeout(timer);
+ if(active)active.abort();
+ active=null;
+ $('analyze').textContent='Analyze';
+}
+function summarize(summary){
+ const panel=$('summary'),link=el('a',summary.name+' @ '+summary.sha.slice(0,7));
+ link.href='https://github.com/'+summary.name+'/tree/'+summary.sha;
+ link.target='_blank';link.rel='noopener noreferrer';
+ panel.replaceChildren(link,el('div',fmt(summary.total)+' files · '+summary.types.map(([ext,n])=>ext+' '+n).join(' · ')));
+ if(summary.folders.length)panel.append(el('small','Folders: '+summary.folders.join(', ')));
+ panel.hidden=false;
+}
+async function analyzeRepo(){
+ cancel();
+ $('summary').hidden=true;
+ const job=new AbortController();active=job;
+ $('analyze').textContent='Cancel';
+ const timeout=setTimeout(()=>job.abort(),90000);
+ try{
+  const name=githubImport.repository(urlBox.value);
+  const result=await githubImport.load(name,job.signal,msg=>{if(active===job)status(msg)});
+  if(active!==job)return;
+  summarize(result.summary);
+  if(result.reason){
+   status(result.reason+' Summary only. Dashboard below still shows '+data.name+'.',true);
+   return;
+  }
+  display({...result,benchmark:original.benchmark});
+  status('Analysis complete · '+files.length+' Python modules · '+data.symbols.length+' symbols');
+ }catch(error){
+  if(active!==job)return;
+  const detail=job.signal.aborted?'Analysis timed out.':error instanceof TypeError?'Could not read GitHub. Check connectivity and retry.':error.message;
+  status(detail+' Still showing '+data.name+'.',true);
+ }finally{
+  clearTimeout(timeout);
+  job.abort();
+  if(active===job)cancel();
+ }
+}
+$('analyze').onclick=()=>{if(active){cancel();status('Cancelled. Still showing '+data.name+'.')}else analyzeRepo()};
+$('resetRepo').onclick=()=>{
+ cancel();urlBox.value='';$('summary').hidden=true;display(original);status('Paste a public repository link to start.');
+};
+urlBox.oninput=e=>{
+ cancel();$('summary').hidden=true;
+ if(!urlBox.value.trim()){status('Paste a public repository link to start.');return}
+ status('Waiting for a complete repository link…');
+ const pasted=e.inputType==='insertFromPaste'||(e.data||'').length>1;
+ if(pasted)timer=setTimeout(analyzeRepo,250);
+ else status('Press Enter or Analyze when ready.');
+};
+urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
+display(original);
 </script>
 </html>
