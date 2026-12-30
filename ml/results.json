@@ -1,0 +1,107 @@
+{
+  "counts": {
+    "train": {
+      "first": 3,
+      "last": 209,
+      "pairs": 9490,
+      "failures": 530
+    },
+    "validation": {
+      "first": 212,
+      "last": 281,
+      "pairs": 2873,
+      "failures": 362
+    },
+    "test": {
+      "first": 282,
+      "last": 352,
+      "pairs": 4069,
+      "failures": 112
+    }
+  },
+  "validation": {
+    "recent_rate": {
+      "precision": 0.14096185737976782,
+      "recall": 0.23480662983425415,
+      "f1": 0.17616580310880828,
+      "average_precision": 0.25444188029981546,
+      "selected": 603,
+      "caught": 85
+    },
+    "graph": {
+      "precision": 0.12769485903814262,
+      "recall": 0.212707182320442,
+      "f1": 0.15958549222797927,
+      "average_precision": 0.13231065603299907,
+      "selected": 603,
+      "caught": 77
+    },
+    "logistic": {
+      "precision": 0.10613598673300166,
+      "recall": 0.17679558011049723,
+      "f1": 0.13264248704663212,
+      "average_precision": 0.1897004886740839,
+      "selected": 603,
+      "caught": 64
+    },
+    "forest": {
+      "precision": 0.13598673300165837,
+      "recall": 0.2265193370165746,
+      "f1": 0.1699481865284974,
+      "average_precision": 0.27131344157854387,
+      "selected": 603,
+      "caught": 82
+    },
+    "xgboost": {
+      "precision": 0.13930348258706468,
+      "recall": 0.23204419889502761,
+      "f1": 0.17409326424870467,
+      "average_precision": 0.20633179835012877,
+      "selected": 603,
+      "caught": 84
+    }
+  },
+  "selected_on_validation": "recent_rate",
+  "test": {
+    "recent_rate": {
+      "precision": 0.03672985781990521,
+      "recall": 0.2767857142857143,
+      "f1": 0.06485355648535565,
+      "average_precision": 0.028681005442870177,
+      "selected": 844,
+      "caught": 31
+    },
+    "graph": {
+      "precision": 0.03317535545023697,
+      "recall": 0.25,
+      "f1": 0.058577405857740586,
+      "average_precision": 0.02998001955936311,
+      "selected": 844,
+      "caught": 28
+    },
+    "logistic": {
+      "precision": 0.030805687203791468,
+      "recall": 0.23214285714285715,
+      "f1": 0.05439330543933055,
+      "average_precision": 0.03403860495697014,
+      "selected": 844,
+      "caught": 26
+    },
+    "forest": {
+      "precision": 0.024881516587677725,
+      "recall": 0.1875,
+      "f1": 0.043933054393305436,
+      "average_precision": 0.09862466179084889,
+      "selected": 844,
+      "caught": 21
+    },
+    "xgboost": {
+      "precision": 0.026066350710900472,
+      "recall": 0.19642857142857142,
+      "f1": 0.04602510460251046,
+      "average_precision": 0.03381309975412584,
+      "selected": 844,
+      "caught": 22
+    }
+  }
+}

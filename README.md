@@ -2,7 +2,11 @@
 
 **If I change one Python file, which tests should I run first?**
 
-RepoMind traces imports backwards from a changed file and shows a shortest path to each potential dependent. The first milestone is a local, deterministic baseline for a study of regression prediction. No model has been trained yet.
+RepoMind traces imports backwards from a changed file and shows a shortest path to each potential dependent. The first milestone is a local, deterministic baseline for a study of regression prediction. A separate [CI ranking experiment](ml/README.md) compares four trained models with a recent failure rate baseline. The Git analyzer still uses static imports.
+
+## Latest experiment
+
+On the ABB Paint Control benchmark the recent failure rate baseline caught **31 of 112** held-out pass-to-fail transitions while selecting 844 of 4,069 test opportunities. The graph model caught 28. [Read the evaluation and reproduce it](ml/README.md).
 
 ## Try the checkout demo
 
@@ -86,6 +90,7 @@ python -m unittest discover -s examples/shop -v
 - [x] **Git integration** — analyze a diff across multiple files and compare the base and head graphs for deletions.
 - [x] **Interactive graph** — filter paths by changed module and revision.
 - [x] **Dataset pipeline** — [reproduce the five-row pilot](data/README.md) with paired historical test outcomes.
+- [x] **CI ranking** — evaluate logistic regression, random forest, XGBoost and a graph neural network on real execution history.
 - [ ] **Training data** — expand coverage with verified pass-to-fail examples and independent holdout commits.
 - [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
 - [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.
