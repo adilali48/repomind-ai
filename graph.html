@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoMind AI · Change impact</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#192540;font:14px system-ui,sans-serif}
+header,nav,footer,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#111e36;color:white;padding:18px 4%;font-size:18px}
+header b{color:#6de5c8}header small{color:#b9c6db;border-left:1px solid #51607a;padding-left:14px}
+main{width:92%;margin:28px auto}
+h1{letter-spacing:-1px;font-size:28px;margin:0 0 6px}
+p,footer{color:#566781;line-height:1.6}
+button,input,select{font:inherit;border:1px solid #cad3e1;border-radius:8px;background:white;color:inherit;padding:9px 12px;max-width:100%}
+button,select{cursor:pointer}button:hover,button:focus-visible{background:#e8eefc}
+nav{margin:18px 0}input{margin-left:auto}
+section{display:grid;grid-template-columns:minmax(0,1fr) 285px;border:1px solid #d6deea;background:white;border-radius:14px;overflow:hidden}
+article{position:relative;min-width:0}
+svg{width:100%;height:clamp(400px,57vh,780px);display:block;touch-action:none;cursor:grab;background:radial-gradient(#dfe6f0 1px,transparent 1px) 0 0/18px 18px}
+aside{padding:20px;border-left:1px solid #d6deea;overflow-wrap:anywhere;max-height:65vh;overflow:auto}
+h2{font-size:17px;margin:8px 0}
+h3{font-size:11px;color:#62718c;text-transform:uppercase;letter-spacing:1.2px;margin:20px 0 8px}
+aside button{display:block;text-align:left;width:100%;margin-bottom:5px;font:13px monospace;overflow-wrap:anywhere}
+.bar{position:absolute;bottom:16px;left:16px;gap:5px}
+footer{padding:12px;font-size:13px}
+.node{cursor:pointer}.node:hover rect,.node:focus rect{stroke:#15284b;stroke-width:3}
+#notice{color:#994412;white-space:pre-wrap;overflow-wrap:anywhere}
+#empty{position:absolute;top:43%;width:100%;text-align:center;pointer-events:none}
+@media(max-width:800px){section{grid-template-columns:1fr}aside{border:0;border-top:1px solid #ddd}input{margin:0}main{margin:16px auto}}
+</style>
+<header><strong>RepoMind <b>AI</b></strong><small>Dependency explorer</small></header>
+<main>
+<h1>Change impact</h1>
+<p id="summary"></p>
+<nav>
+<select id="rev" aria-label="Revision"></select>
+<select id="source" aria-label="Changed module"></select>
+<label><input id="only" type="checkbox" checked> Impact only</label>
+<input id="search" type="search" placeholder="Find a module…" aria-label="Find a module">
+</nav>
+<div id="notice"></div>
+<section>
+<article>
+<svg aria-label="Module impact graph">
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#8296b5"/></marker></defs>
+<g id="scene"></g>
+</svg>
+<div id="empty"></div>
+<div class="bar"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+</article>
+<aside id="detail"></aside>
+</section>
+<footer><span style="color:#ab4c08">● Changed</span><span style="color:#007860">● Affected</span> ● Other &nbsp; Arrows point to importers. Drag to pan · Scroll to zoom</footer>
+</main>
+<script type="application/json" id="data">REPORT_DATA</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const report = JSON.parse($("data").textContent);
+const graphs = report.graphs || {local:report.imports};
+const changes = report.changes || {[report.changed]:{status:"changed",local:report.paths}};
+const svg = document.querySelector("svg"), scene = $("scene");
+const rev = $("rev"), source = $("source"), search = $("search"), only = $("only");
+for(const side of Object.keys(graphs).reverse()){
+  rev.add(new Option(side==="local"?"Working tree":side+" · "+report[side].slice(0,8),side));
+}
+if(report.graphs && Object.values(changes).every(c=>c.status==="deleted")) rev.value="base";
+$("notice").textContent=report.warnings.map(w=>"Incomplete analysis · "+w).join("\n");
+let graph, selected, paths, positions, scale=1, x=0, y=0, drag;
+function element(parent,tag,attrs={},label=""){
+  const item=document.createElementNS(svg.namespaceURI,tag);
+  for(const [key,value] of Object.entries(attrs)) item.setAttribute(key,value);
+  item.textContent=label;
+  parent.append(item);
+  return item;
+}
+function loadRevision(){
+  graph=graphs[rev.value];
+  const prev=source.value;
+  source.replaceChildren(new Option("All changes",""));
+  for(const file of Object.keys(changes)){
+    if(Object.hasOwn(graph,file)) source.add(new Option(file,file));
+  }
+  if(Object.hasOwn(graph,prev)) source.value=prev;
+  selected=null;
+  draw();
+}
+function draw(){
+  scene.replaceChildren();
+  paths=new Map();
+  const seeds=source.value?[source.value]:Object.keys(changes).filter(f=>Object.hasOwn(graph,f));
+  for(const file of seeds){
+    paths.set(file,[file]);
+    for(const [p,chain] of Object.entries(changes[file][rev.value])){
+      if(!paths.has(p)||paths.get(p).length>chain.length) paths.set(p,chain);
+    }
+  }
+  const query=search.value.trim().toLowerCase();
+  const visible=new Set();
+  for(const file of Object.keys(graph)){
+    if(only.checked&&!paths.has(file)) continue;
+    if(file.toLowerCase().includes(query)){
+      for(const p of paths.get(file)||[file]) visible.add(p);
+    }
+  }
+  const files=[...visible].sort();
+  if(!visible.has(selected)||!selected.toLowerCase().includes(query)){
+    selected=files.find(p=>p.toLowerCase().includes(query)&&(query||seeds.includes(p)))||files[0];
+  }
+  $("empty").textContent=files.length?"":query?"No matching modules":"No impact paths here. Try another revision or clear Impact only.";
+  $("summary").textContent=Object.keys(graph).length+" modules  /  "+seeds.length+" changes in view  /  "+
+    (paths.size-seeds.length)+" dependents  /  "+report.suggested_tests.length+" suggested tests across the report";
+  const levels=new Map();
+  for(const f of files){
+    const level=(paths.get(f)?.length||1)-1;
+    if(!levels.has(level)) levels.set(level,[]);
+    levels.get(level).push(f);
+  }
+  positions=new Map();
+  for(const [level,group] of levels){
+    group.forEach((f,i)=>positions.set(f,[level*306,(i-(group.length-1)/2)*102]));
+  }
+  for(const f of files){
+    const [b,v]=positions.get(f);
+    for(const dep of graph[f]){
+      if(!visible.has(dep)) continue;
+      const [a,u]=positions.get(dep);
+      const d=a===b ? 'M'+(a+220)+' '+u+' c52 0 52 '+(v-u)+' 0 '+(v-u)
+        : a<b ? 'M'+(a+220)+' '+u+' C'+(a+265)+' '+u+' '+(b-45)+' '+v+' '+(b-2)+' '+v
+        : 'M'+(a+110)+' '+(u-31)+' Q'+((a+b)/2+110)+' '+(Math.min(u,v)-126)+' '+(b+110)+' '+(v-32);
+      element(scene,"path",{d,stroke:"#8296b5","stroke-width":1.7,fill:"none","marker-end":"url(#tip)"});
+    }
+  }
+  for(const file of files){
+    const [a,b]=positions.get(file);
+    const node=element(scene,"g",{class:"node",transform:"translate("+a+" "+b+")",tabindex:0,role:"button","aria-label":file});
+    const [bg,color,label]=changes[file]?["#fff2dc","#a94c09",changes[file].status]:
+      paths.has(file)?["#e2faf2","#087464","affected"]:["#edf2fa","#526783","module"];
+    element(node,"title",{},file);
+    element(node,"rect",{width:220,height:62,y:-31,rx:11,fill:bg,stroke:color});
+    element(node,"text",{x:13,y:-7,fill:color,"font-size":11,"font-weight":700},label.toUpperCase()+(report.suggested_tests.includes(file)?" · TEST":""));
+    element(node,"text",{x:13,y:15,fill:"#172742","font-family":"monospace","font-size":13},file.length>24?"…"+file.slice(-23):file);
+    node.onclick=()=>select(file);
+    node.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();select(file)}};
+  }
+  select(selected);
+  fit();
+}
+function select(file){
+  selected=file;
+  for(const node of scene.querySelectorAll(".node")){
+    node.querySelector("rect").setAttribute("stroke-width",node.getAttribute("aria-label")===file?3:1);
+  }
+  const pane=$("detail");
+  pane.replaceChildren();
+  function add(tag,text){
+    const item=document.createElement(tag);
+    item.textContent=text;
+    pane.append(item);
+    return item;
+  }
+  function list(title,items){
+    add("h3",title+" · "+items.length);
+    for(const p of items){
+      add("button",p).onclick=()=>{
+        if(!positions.has(p)){only.checked=false;search.value="";draw()}
+        select(p);
+        const [a,b]=positions.get(p);
+        scale=Math.min(1.15,svg.clientWidth/250);
+        x=svg.clientWidth/2-(a+110)*scale;y=svg.clientHeight/2-b*scale;move();
+      };
+    }
+  }
+  if(file){
+    add("h2",file);
+    const path=paths.get(file);
+    if(path){add("h3","Shortest impact path");add("p",path.join(" → "))}
+    list("Imports",graph[file]);
+    list("Imported by",Object.keys(graph).filter(p=>graph[p].includes(file)));
+  }
+  list("Suggested tests in snapshot",report.suggested_tests.filter(p=>Object.hasOwn(graph,p)&&paths.has(p)));
+}
+function move(){scene.setAttribute("transform","translate("+x+" "+y+") scale("+scale+")")}
+function fit(){
+  const box=scene.getBBox();
+  scale=Math.min(1.15,(svg.clientWidth-44)/(box.width||1),(svg.clientHeight-110)/(box.height||1));
+  x=svg.clientWidth/2-(box.x+box.width/2)*scale;
+  y=svg.clientHeight/2-12-(box.y+box.height/2)*scale;
+  move();
+}
+function zoom(factor,a=svg.clientWidth/2,b=svg.clientHeight/2){
+  const next=Math.max(.01,Math.min(4,scale*factor));
+  x=a+(x-a)*next/scale;y=b+(y-b)*next/scale;scale=next;move();
+}
+svg.onwheel=e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?1.16:1/1.16,e.clientX-r.left,e.clientY-r.top)};
+svg.onpointerdown=e=>{
+  if(e.target.closest(".node")) return;
+  svg.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y];
+};
+svg.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];move()}};
+svg.onlostpointercapture=()=>drag=null;
+$("plus").onclick=()=>zoom(1.25);
+$("minus").onclick=()=>zoom(.8);
+$("fit").onclick=window.onresize=fit;
+rev.onchange=loadRevision;
+source.onchange=only.onchange=search.oninput=draw;
+loadRevision();
+</script>
+</html>

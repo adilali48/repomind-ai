@@ -48,6 +48,22 @@ For each changed module, the report keeps separate import paths from the base an
 
 Only indexed Python modules under the selected root participate. For a src layout, pass the src directory as the root. Tests outside that root are excluded. Both snapshots are held in memory, so start with a small project.
 
+## Explore an interactive graph
+
+Generate a self-contained report with either command, then open the resulting HTML file in a modern browser. No server or API key is required.
+
+```bash
+python repomind.py examples/shop --changed pricing.py --html shop.html
+python repomind.py . --base HEAD~1 --html revisions.html
+```
+
+- Select a module to inspect its imports, direct importers and shortest impact path. Arrows point from dependencies to importers.
+- Search by filename. Matching files keep their impact paths visible. Clear **Impact only** to include unrelated files.
+- In Git mode, switch between base and head to inspect removed and added modules. Filter by changed file to isolate one chain.
+- Drag the background to pan, scroll to zoom or use **Fit** to reset the view.
+
+Choose a fresh output name for each run. Reports contain module paths, import relationships, revision IDs and parser warnings. Review them before sharing. The graph uses static imports and can become crowded on large repositories.
+
 ## How it works
 
 1. Index Python modules and package initializers.
@@ -68,7 +84,7 @@ python -m unittest discover -s examples/shop -v
 
 - [x] **Static baseline** — explain impact for one changed Python file.
 - [x] **Git integration** — analyze a diff across multiple files and compare the base and head graphs for deletions.
-- [ ] **Interactive graph** — filter paths by changed module and revision.
+- [x] **Interactive graph** — filter paths by changed module and revision.
 - [ ] **Dataset** — link historical changes to confirmed regression tests. Keep unknown outcomes separate from passing runs.
 - [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
 - [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.

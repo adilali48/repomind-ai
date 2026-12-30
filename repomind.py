@@ -108,7 +108,7 @@ def is_test(path):
     return Path(path).name.startswith("test_") or path.endswith("_test.py")
 
 
-def compare(root, base, head):
+def compare(root, base, head, *, include_graphs=False):
     revisions = {"base": resolve(root, base), "head": resolve(root, head)}
     entries = {side: snapshot(root, sha) for side, sha in revisions.items()}
     modules = {side: index(files) for side, files in entries.items()}
@@ -141,6 +141,8 @@ def compare(root, base, head):
 
     current = (affected | set(changes)).intersection(graphs["head"])
     return {
+        **({"graphs": {side: {p: sorted(edges) for p, edges in graph.items()}
+                       for side, graph in graphs.items()}} if include_graphs else {}),
         **revisions, "changes": changes,
         "dependents": sorted(current.difference(changes)),
         "suggested_tests": sorted(p for p in current if is_test(p)),
@@ -171,16 +173,27 @@ def main():
     mode.add_argument("--base", help="Compare commits starting at this Git ref")
     parser.add_argument("--head", help="End ref (defaults to HEAD)")
     mode.add_argument("--changed", help="Relative Python file path")
-    parser.add_argument("--json", action="store_true")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true")
+    output.add_argument("--html", type=Path, help="Write a new offline graph report")
     args = parser.parse_args()
     try:
         if args.base is not None:
-            report = compare(args.root, args.base, args.head or "HEAD")
+            report = compare(args.root, args.base, args.head or "HEAD", include_graphs=bool(args.html))
         elif args.head is not None:
             parser.error("--head requires --base")
         else:
             report = analyze(args.root, args.changed)
-    except ValueError as exc:
+        if args.html:
+            if args.html.suffix.lower() != ".html":
+                parser.error("Use an .html output file")
+            template = Path(__file__).with_name("graph.html").read_text(encoding="utf8")
+            payload = json.dumps(report).replace("<", r"\u003c")
+            with args.html.open("x", encoding="utf8") as stream:
+                stream.write(template.replace("REPORT_DATA", payload))
+            print("Graph written to", args.html)
+            return
+    except (ValueError, OSError) as exc:
         parser.error(str(exc))
     if args.json:
         print(json.dumps(report, indent=2))
