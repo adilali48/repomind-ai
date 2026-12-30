@@ -1,2 +1,58 @@
-# repomind-ai
-RepoMind AI traces Python imports to explain which modules and tests a code change could affect. Research project on regression risk prediction.
+# RepoMind AI
+
+**If I change one Python file, which tests should I run first?**
+
+RepoMind traces imports backwards from a changed file and shows a shortest path to each potential dependent. The first milestone is a local, deterministic baseline for a study of regression prediction. No model has been trained yet.
+
+## Try the checkout demo
+
+Use Python 3.12. The analyzer uses only the standard library and parses files without executing the scanned project.
+
+```bash
+git clone https://github.com/adilali48/repomind-ai.git
+cd repomind-ai
+python repomind.py examples/shop --changed pricing.py
+```
+
+```text
+3 modules | 2 potential dependents
+pricing.py -> checkout.py
+pricing.py -> checkout.py -> test_checkout.py
+Suggested tests: test_checkout.py
+```
+
+The checkout test never imports pricing directly. It exercises pricing through checkout, so a direct-import search would miss it.
+
+## Analyze a local project
+
+Pass the directory from which Python imports resolve and a changed file relative to that directory. Use a single import root per run.
+
+```bash
+python repomind.py . --changed repomind.py --json
+```
+
+The JSON report includes forward imports, reverse impact paths, suggested tests and parsing warnings. Test suggestions use the filenames `test_*.py` and `*_test.py`. A warning means the graph is incomplete.
+
+## How it works
+
+1. Index Python modules and package initializers.
+2. Walk each abstract syntax tree to resolve local absolute and relative imports.
+3. Reverse the edges and run breadth-first search. A visited set handles cycles.
+4. Report reachable files and show why each one appears.
+
+Conditional imports may overestimate impact. Dynamic imports, runtime path changes, deleted files and dependencies outside the import root can be missed. Keep running the full test suite before merging.
+
+## Verify
+
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s examples/shop -v
+```
+
+## Research roadmap
+
+- [x] **Static baseline** — explain impact for one changed Python file.
+- [ ] **Git integration** — analyze a diff across multiple files and compare the base and head graphs for deletions.
+- [ ] **Dataset** — link historical changes to confirmed regression tests. Keep unknown outcomes separate from passing runs.
+- [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
+- [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.
