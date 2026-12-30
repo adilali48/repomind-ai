@@ -4,6 +4,25 @@
 
 RepoMind traces imports backwards from a changed file and shows a shortest path to each potential dependent. The first milestone is a local, deterministic baseline for a study of regression prediction. A separate [CI ranking experiment](ml/README.md) compares four trained models with a recent failure rate baseline. The Git analyzer still uses static imports.
 
+## Ask the codebase
+
+Run these commands from the repository root with Python 3.12. No API key or installation is required.
+
+```bash
+python ask.py . "How are shortest paths found?"
+python ask.py . "Where is the graph model trained?" --json
+python ask.py examples/shop "Who calls subtotal?"
+python ask.py examples/shop "What tests should I run if pricing.py changes?"
+```
+
+For example, the third command links the definition of `subtotal` in `pricing.py:1-2` to its possible caller `total` in `checkout.py:4-5`. The last command follows the import chain from pricing through checkout to the checkout test.
+
+**Offline mode.** RepoMind parses Python definitions without importing the project, ranks identifiers and keywords, then looks for callers in neighboring modules in the import graph. Results include source ranges. JSON includes up to five snippets of up to 1,600 characters each. Queries with a filename use file impact mode unless an exact symbol in that file is also named. Pass a root-relative path for ambiguous filenames.
+
+**Optional local generation.** If you already run a trusted chat-completions server on `127.0.0.1:11434`, supply its installed model name with `--model MODEL_NAME`. For symbol questions, this sends the question and retrieved evidence to that server. Check its privacy settings before using private code. Missing, invalid or out-of-range citation numbers trigger a static fallback. File impact answers always use the graph directly.
+
+**Limits.** Keyword matches can be unrelated. Callers are inferred by name and import proximity, so aliases, methods and runtime dispatch can be missed or misidentified. Citation checks validate reference numbers only. Verify generated claims against the snippets. The automated suite mocks the model endpoint.
+
 ## Latest experiment
 
 On the ABB Paint Control benchmark the recent failure rate baseline caught **31 of 112** held-out pass-to-fail transitions while selecting 844 of 4,069 test opportunities. The graph model caught 28. [Read the evaluation and reproduce it](ml/README.md).
@@ -91,6 +110,7 @@ python -m unittest discover -s examples/shop -v
 - [x] **Interactive graph** — filter paths by changed module and revision.
 - [x] **Dataset pipeline** — [reproduce the five-row pilot](data/README.md) with paired historical test outcomes.
 - [x] **CI ranking** — evaluate logistic regression, random forest, XGBoost and a graph neural network on real execution history.
+- [x] **Code assistant** — explore Python definitions, possible callers and import paths with optional local generation.
 - [ ] **Training data** — expand coverage with verified pass-to-fail examples and independent holdout commits.
 - [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
 - [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.

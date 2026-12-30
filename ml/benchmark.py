@@ -60,7 +60,7 @@ def examples(cycles):
 
 
 def graph_scores(x, neighbors, labels, train, export=None):
-    """One mean-aggregation GraphSAGE-style layer with a binary readout."""
+    """Train a graph model with one GraphSAGE-style aggregation layer and a binary readout."""
     z = np.column_stack((x, neighbors))
     scaler = StandardScaler().fit(z[train])
     z = scaler.transform(z)
@@ -94,7 +94,7 @@ def graph_scores(x, neighbors, labels, train, export=None):
 
 
 def metrics(t, y, scores):
-    """Select the top fifth within each cycle, breaking ties by sorted test ID."""
+    """Apply a ranking budget of one fifth per cycle, breaking ties by sorted test ID."""
     chosen = np.zeros(len(y), dtype=int)
     for c in np.unique(t):
         idx = np.flatnonzero(t == c)
@@ -107,6 +107,7 @@ def metrics(t, y, scores):
 
 
 def run(cycles, export=None):
+    """Split CI data by cycle into 60% training, 20% validation and 20% test windows."""
     rows = examples(cycles)
     if not rows:
         raise ValueError("No eligible transitions")
