@@ -25,13 +25,14 @@ def render(bot, name, selected=None, live=False, include_context=False):
     if include_context:
         for symbol, block in zip(symbols, bot.items):
             symbol["context"] = block.body[:3000]
+            symbol["contextTruncated"] = len(block.body) > 3000
     payload = dict(name=name, selected=selected or max(counts, key=counts.get),
                    imports={k: sorted(v) for k, v in bot.graph.items()},
                    tests=sorted(p for p in bot.graph if is_test(p)),
                    warnings=bot.warnings, symbols=symbols, live=live,
                    benchmark=json.loads((HERE / "ml/results.json").read_text()))
     template = (HERE / "dashboard.html").read_text(encoding="utf8")
-    for bundle in ("python", "parsers", "languages", "github", "search", "analysis", "tasks", "testgen", "docs", "studio"):
+    for bundle in ("python", "parsers", "languages", "github", "search", "analysis", "tasks", "testgen", "docs", "quality", "studio"):
         script = (HERE / "web" / (bundle + ".js")).read_text(encoding="utf8")
         template = template.replace("/* BUNDLE_" + bundle + " */", script)
     return template.replace("DASHBOARD_PAYLOAD", json.dumps(payload).replace("<", r"\u003c"))

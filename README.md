@@ -14,6 +14,13 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
+**Quality** ranks files and functions, previews repeated blocks, links to Studio reviews and downloads a plain-text report. Test files are excluded by default. GitHub imports use loaded files. Python snapshots scan complete function excerpts only when exported with `--include-context`. Missing source, incomplete excerpts and unsupported syntax can leave files unscored. No repository code is executed.
+
+- Estimated complexity starts at one per function and adds recognized decisions, including loops, conditional expressions and short-circuit operators. Parser coverage varies by language. Nested functions have separate counts.
+- Each file starts at 100. Subtract the mean function penalty and 15 points if any repeated block is detected. Function penalties are five points per complexity point above five (maximum 60) plus five per started five lines above 30 (maximum 25). The overall score averages rounded scores for measured files. This is a review heuristic, with no calibration against defect rates.
+- Repeated blocks match windows of five trimmed code lines. The scan skips blank, punctuation-only and recognized standalone comment or string lines. It compares later occurrences with the first, merges adjacent matches and indexes up to 100,000 distinct windows. Review both ranges before changing shared logic.
+- **Prioritize on device** optionally sends up to four function headers and metrics to an available local browser model. Check the suggestions against the cited lines.
+
 **Documentation generator** uses the scenario file as the focus for three editable Markdown drafts. Choose **Generate Markdown** to start. The README lists frequently imported files and related tests. The function reference includes line ranges, indexed calls, recognizable declarations and available Python docstrings. Architecture includes a Mermaid diagram around the file, test paths and a repository import map. Imported GitHub references point to the analyzed commit.
 
 Edits stay in the tab until reload or repository change. Download drafts before switching repositories. Review names, comments and default arguments before sharing. An optional on-device summary uses indexed metadata and up to three 800-character excerpts. Citation numbers are checked, but claims still need review. No draft is committed automatically.

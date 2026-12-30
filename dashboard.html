@@ -94,10 +94,21 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 @media(max-width:620px){nav button{font-size:12px}nav{gap:4px}}
 @media print{body{background:white;color:black}header,main{display:none}#printText{display:block;color:black;white-space:pre-wrap;font:12pt/1.55 system-ui}}
 #caseData,#docText{width:100%;padding:12px;background:#101823;color:inherit;border:1px solid #323e4f;border-radius:8px;resize:vertical;box-sizing:border-box}
+#quality{overflow-wrap:anywhere}
+#quality .pad>*+*{margin-top:14px}
+#quality .qList{max-height:480px;overflow:auto;padding-right:6px}
+#quality .qList>*{border-top:1px solid var(--line);padding:12px 0;margin:0}
+#quality .qList summary{font-weight:600}
+#quality details p{margin:8px 0}
+#quality .qBar{height:6px;background:#232f40;border-radius:4px;margin:7px 0}
+#quality .qBar div{height:100%;background:var(--mint);border-radius:4px}
+#quality .qBar .low{background:#f5bd76}
+#quality .mono{white-space:pre-wrap}
+@media(max-width:620px){nav button{font-size:12px}nav{column-gap:5px}}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
-<button data-page="overview" class="active">Overview</button><button data-page="report">Impact</button><button data-page="assistant">Assistant</button><button data-page="studio">Studio</button><button data-page="benchmark">Benchmark</button>
+<button data-page="overview" class="active">Overview</button><button data-page="report">Impact</button><button data-page="assistant">Assistant</button><button data-page="studio">Studio</button><button data-page="quality">Quality</button><button data-page="benchmark">Benchmark</button>
 <span class="tag" id="mode"></span>
 </nav></header>
 <main class="wrap">
@@ -135,6 +146,22 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <option value="hybrid">Hybrid search</option><option value="lexical">Keyword search</option></select></div><p id="help"></p><label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label></div><div id="messages" aria-live="polite"></div>
 <div id="prompts" class="flex pad"></div>
 <form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
+<section id="quality" hidden>
+<div class="row"><label><input type="checkbox" id="qTests"> Include test files</label>
+<div class="flex"><button id="qAI" hidden>Prioritize on device</button><button id="qSave">Download quality report</button></div></div>
+<div class="stats" id="qStats"></div>
+<div class="card pad" style="margin-top:16px"><p id="qScope" role="status"></p>
+<details><summary>How scoring works</summary>
+<p>Estimated complexity starts at 1 per parsed function. Each recognized branch, loop, exception handler, case, conditional expression or short-circuit operation adds 1. Syntax support varies by language.</p>
+<p>Each complexity point above 5 costs 5 points (up to 60). Each started group of 5 lines above 30 costs 5 points (up to 25). Each file starts at 100, loses its average function penalty, then loses 15 if it contains a repeated block. The overall score averages rounded file scores equally.</p>
+<p>Repeated blocks share five consecutive eligible lines after trimming indentation and outer spaces. Blank lines, standalone comments, standalone strings and punctuation-only lines are skipped. Overlapping matches may merge. Review candidates manually. The score is a heuristic, not a failure prediction.</p></details>
+<pre id="qNotes" hidden></pre></div>
+<div class="grid">
+<div class="card pad"><h2>Functions to review</h2><p>Highest penalties first. Expand for recommendations and a link to Studio.</p><div class="qList" id="qRows"></div></div>
+<div class="card pad"><h2>Maintainability by file</h2><p>Lowest scores first</p><div class="qList" id="qFiles"></div></div>
+</div>
+<div class="card pad" style="margin-top:16px"><h2>Repeated blocks</h2><div class="qList" id="qCopies"></div></div>
+</section>
 <section id="studio" hidden>
 <div class="grid">
 <div class="card pad">
@@ -405,7 +432,7 @@ function chart(){
  $('benchText').textContent=fmt(best.selected)+' of '+fmt(counts.pairs)+' test opportunities were selected. '+(counts.failures-best.caught)+' failures were missed.';
 }
 $('metric').onchange=chart;
-const titles={studio:'Review studio',overview:'Repository overview',report:'Change impact',assistant:'Code assistant',benchmark:'ML benchmark'};
+const titles={quality:'Code quality',studio:'Review studio',overview:'Repository overview',report:'Change impact',assistant:'Code assistant',benchmark:'ML benchmark'};
 function page(id){
  for(const p of Object.keys(titles))$(p).hidden=p!==id;
  for(const btn of document.querySelectorAll('[data-page]'))btn.classList.toggle('active',btn.dataset.page===id);
@@ -414,6 +441,7 @@ function page(id){
  $('actions').style.display=['overview','report'].includes(id)?'flex':'none';
  if(id==='overview')draw();
  if(id==='studio')studio();
+ if(id==='quality')showQuality();
  if(id==='assistant'){
   $('prompts').replaceChildren();
   const item=data.symbols.find(b=>b.file===root&&!b.name.startsWith('_'))||data.symbols[0];
@@ -444,10 +472,10 @@ function display(payload){
  $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
  $('messages').replaceChildren();
- resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
+ resetQuality();resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
-  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();enableDocAI();}
+  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();enableDocAI();enableQualityAI();}
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';
@@ -523,6 +551,7 @@ urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 /* BUNDLE_tasks */
 /* BUNDLE_testgen */
 /* BUNDLE_docs */
+/* BUNDLE_quality */
 /* BUNDLE_studio */
 display(original);
 </script>

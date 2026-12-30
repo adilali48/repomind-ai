@@ -302,3 +302,98 @@ $('docAI').onclick=async()=>{
     if(activeDocument===draft)showDocument();
   }
 };
+
+let qualityResult=null;
+const qualityLocation=r=>r.file+':'+r.line+'–'+r.end;
+function resetQuality(){
+  qualityResult=null;
+  $('qTests').checked=false;
+  for(const id of ['qStats','qRows','qFiles','qCopies','qScope','qNotes'])$(id).replaceChildren();
+  $('qAI').hidden=true;
+}
+function enableQualityAI(){
+  $('qAI').hidden=$('taskLabel').hidden||!qualityResult?.rows.length;
+}
+function reviewFile(file){
+  page('studio');
+  $('seed').value=file;
+  showReview();
+  $('reviewPanel').scrollIntoView({block:'start'});
+}
+function qualityExcerpt(r){
+  const full=data.code?.get(r.file);
+  const part=full===undefined?data.symbols.find(s=>s.file===r.file&&s.line<=r.line&&s.end>=r.end&&s.context&&!s.contextTruncated):null;
+  const from=r.line-(part?.line||1);
+  const text=(full??part?.context??'').split('\n').slice(from,from+Math.min(30,r.end-r.line+1)).join('\n');
+  return text.slice(0,1800)+(text.length>1800||r.end-r.line>=30?'…':'');
+}
+function showQuality(){
+  if(qualityResult)return;
+  const result=qualityResult=quality.analyze(data,$('qTests').checked);
+  const {score,rows,scored,groups,covered,files,limited,skipped}=result;
+  const peak=rows.reduce((n,r)=>Math.max(n,r.complexity),0);
+  const values=[['Maintainability',score===null?'—':score+' / 100'],['Functions measured',rows.length],
+    ['Peak complexity',peak||'—'],['Repeated blocks',covered?groups.length:'—']];
+  $('qStats').replaceChildren(...values.map(([label,value],i)=>{
+    const box=el('div','','card stat'),info=el('div',label,'muted');
+    info.append(el('b',value,['mint','blue','purple','mint'][i]));
+    box.append(info);return box;
+  }));
+  $('qScope').textContent=scored.length+' of '+files.length+' files scored · '+
+    (data.code?'Imported source':'Complete Python function excerpts')+' · '+
+    ($('qTests').checked?'Tests included.':'Tests excluded.')+
+    (skipped?' Skipped '+skipped+' incomplete excerpts.':'')+
+    (limited?' Duplicate index capped at 100,000 windows. Results are partial.':'')+
+    (covered?' Files without measurable functions are unscored.':' Import source or rebuild with --include-context.');
+  $('qNotes').hidden=true;$('qNotes').textContent='';
+  $('qAI').disabled=false;enableQualityAI();
+  const list=$('qRows');
+  list.replaceChildren();
+  if(!rows.length)list.textContent='No parsed functions available.';
+  for(const [i,r] of rows.slice(0,100).entries()){
+    const item=el('details','');
+    item.open=i===0;
+    item.append(el('summary',qualityLocation(r)+' · complexity '+r.complexity+' · '+r.size+' lines'),
+      el('p',r.label,'mono'),el('p','Deductions · '+r.branchCost+' for complexity + '+r.sizeCost+' for length','purple'),
+      el('p',quality.advice(r)),button('Review '+r.file,()=>reviewFile(r.file)));
+    list.append(item);
+  }
+  if(rows.length>100)list.append(el('p','Showing 100 functions. Download the report for all measured functions.'));
+  $('qFiles').replaceChildren(...scored.map(m=>{
+    const div=el('div',''),line=el('div','','row'),track=el('div','','qBar'),bar=el('div','',m.score<80?'low':'');
+    line.append(el('span',m.file,'mono'),el('b',m.score));
+    bar.style.width=m.score+'%';track.append(bar);
+    div.append(line,track,el('small',m.count+' functions · peak '+m.peak+(m.duplicate?' · repeated block −15':'')));
+    return div;
+  }));
+  const copies=$('qCopies');
+  copies.textContent=groups.length?'Compare both ranges before extracting shared behavior.':covered?'No matching blocks in the scanned source.':'No source available.';
+  for(const {a,b} of groups.slice(0,50)){
+    const pair=el('details','');
+    pair.append(el('summary',qualityLocation(a)+' ↔ '+qualityLocation(b)));
+    pair.ontoggle=()=>{
+      if(!pair.open||pair.childElementCount>1)return;
+      for(const r of [a,b])pair.append(el('pre',qualityExcerpt(r)),button('Review '+qualityLocation(r),()=>reviewFile(r.file)));
+    };
+    copies.append(pair);
+  }
+  if(groups.length>50)copies.append(el('p','Showing 50 matches. See the report for all detected blocks.'));
+}
+$('qTests').onchange=()=>{qualityResult=null;showQuality()};
+$('qSave').onclick=()=>{
+  const {scored,rows,groups} = qualityResult;
+  saveText('quality-report.txt',[data.name,data.sha||'Local snapshot',$('qScope').textContent,
+    'Heuristic maintainability score · '+(qualityResult.score??'Unavailable'),
+    ...scored.map(m=>m.file+' · '+m.score+'/100'+(m.duplicate?' · repeated block −15':'')),
+    'Functions',...rows.map(r=>qualityLocation(r)+' · complexity '+r.complexity+' · '+r.size+' lines · '+quality.advice(r)),
+    'Repeated blocks',...groups.map(({a,b})=>qualityLocation(a)+' ↔ '+qualityLocation(b))].join('\n'));
+};
+$('qAI').onclick=async()=>{
+  const result=qualityResult,notes=$('qNotes');
+  $('qAI').disabled=true;notes.hidden=false;notes.textContent='Preparing priorities…';
+  try{
+    const answer=await quality.suggest(window.LanguageModel,result);
+    if(result===qualityResult)notes.textContent=answer+'\n'+result.rows.slice(0,4).map((r,i)=>'['+(i+1)+'] '+qualityLocation(r)).join('\n');
+  }catch{if(result===qualityResult)notes.textContent='Local suggestions unavailable. Review the measured functions below.'}
+  finally{if(result===qualityResult)$('qAI').disabled=false}
+};
