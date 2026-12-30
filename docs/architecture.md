@@ -34,7 +34,7 @@ A reverse traversal visits reachable modules once. The implementation copies eac
 
 ```mermaid
 flowchart TD
-    A[Pull request or main push] --> B[Python and ML tests]
+    A[Pull request or main push] --> B[Browser module, Python and ML tests]
     B --> C[Build static Docker image]
     C --> D[Compare served HTML with fresh export]
     D --> E{Main branch release?}
@@ -49,6 +49,6 @@ The local application builds its index at startup and listens on 127.0.0.1. Rest
 
 ## Public GitHub import
 
-The dashboard also includes a browser-only importer. A paste resolves the latest commit on the default branch, retrieves the recursive tree and downloads regular Python blobs by commit SHA from GitHub. It skips symlinks and hidden directories. Six concurrent requests share a cancellation signal. A replacement graph becomes active only after all selected files have been read. No credentials, Python execution or hosted analysis server are involved.
+The dashboard also includes a browser-only importer. A paste resolves the latest commit on the default branch, retrieves the recursive tree and downloads supported source files by commit SHA from GitHub. It skips symlinks and hidden directories. Six concurrent requests share a cancellation signal. A replacement graph becomes active only after all selected files have been read. No credentials, Python execution or hosted analysis server are involved.
 
 The browser parser and Python AST scanner are separate implementations. Imported modules use Lezer syntax trees, including a src layout heuristic. Snapshot mode uses Python AST data generated at build time. The ABB benchmark remains independent of both.

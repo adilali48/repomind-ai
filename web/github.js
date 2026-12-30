@@ -118,9 +118,9 @@ const githubImport = (() => {
     }
     const summary={name,sha,total:files.length,types:[...counts].sort((a,b)=>b[1]-a[1]).slice(0,6),
       folders:[...new Set(files.filter(f=>f.path.includes("/")).map(f=>f.path.split("/")[0]))].slice(0,10)};
-    const candidates=files.filter(f=>f.path.endsWith(".py")&&!/(^|\/)(\.[^/]*|venv|__pycache__|node_modules|build|dist)\//.test(f.path));
-    const records=candidates.filter(f=>/^(?:[\p{L}_][\p{L}\p{N}_]*\/)*[\p{L}_][\p{L}\p{N}_]*\.py$/u.test(f.path));
-    if(!records.length)return {summary,reason:"No importable Python modules found."};
+    const candidates=files.filter(f=>languageIndex.language(f.path)&&!/(^|\/)(node_modules|vendor|target|coverage)\/|\.min\.js$|^web\/(python|parsers)\.js$/.test(f.path)&&!/(^|\/)(\.[^/]*|venv|__pycache__|node_modules|build|dist)\//.test(f.path));
+    const records=candidates.filter(f=>!f.path.endsWith(".py")||/^(?:[\p{L}_][\p{L}\p{N}_]*\/)*[\p{L}_][\p{L}\p{N}_]*\.py$/u.test(f.path));
+    if(!records.length)return {summary,reason:"No supported source modules found."};
     if(records.length>350||records.some(r=>r.size>512*1024)||records.reduce((n,r)=>n+r.size,0)>8*1024*1024)
       return {summary,reason:"Browser limit exceeded (350 modules, 512 KiB each, 8 MiB total). Use the local Python analyzer."};
     let next=0,done=0;
@@ -131,14 +131,28 @@ const githubImport = (() => {
         const bytes=await (await request(url,signal)).arrayBuffer();
         if(bytes.byteLength!==r.size)throw Error("Incomplete source download for "+r.path);
         r.text=new TextDecoder().decode(bytes);
-        progress("Reading Python files · "+(++done)+" / "+records.length);
+        progress("Reading source files · "+(++done)+" / "+records.length);
       }
     }
     await Promise.all(Array.from({length:Math.min(6,records.length)},worker));
     if(signal.aborted)throw Error("Cancelled");
-    const graph=analyze(records);
+    const graph=languageIndex.extend(analyze(records.filter(f=>f.path.endsWith(".py"))),
+      records.filter(f=>!f.path.endsWith(".py")));
+    graph.code=new Map(records.map(r=>[r.path,r.text]));
     if(candidates.length!==records.length)graph.warnings.push((candidates.length-records.length)+" paths skipped due to module naming.");
     return {...graph,name,sha,summary};
   }
-  return {repository,load,analyze};
+  async function changes(name,sha,value){
+    const api="https://api.github.com/repos/"+name;
+    const pr=/^#([1-9][0-9]*)$/.exec(value);
+    if(!pr&&(!/^[\w.-]+(?:\/[\w.-]+)*$/.test(value)||value.includes('..')||value==='.'||value.length>160))
+      throw Error('Enter a PR number like #12 or a branch name.');
+    const url=pr?api+'/pulls/'+pr[1]+'/files?per_page=100':api+'/compare/'+sha+'...'+encodeURIComponent(value);
+    const response=await request(url,AbortSignal.timeout(20000));
+    const payload=await response.json();
+    const files=pr?payload:payload.files;
+    if(!Array.isArray(files))throw Error('Changed files unavailable.');
+    return {files,limited:files.length>=(pr?100:300),label:pr?'PR '+value:'Changes from '+sha.slice(0,7)+' to '+value};
+  }
+  return {repository,load,analyze,changes};
 })();

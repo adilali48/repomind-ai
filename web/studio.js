@@ -1,0 +1,107 @@
+let seeds=new Set(),currentData=null;
+function saveText(name,text){
+  const a=el('a','');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function scenario(){
+  $('draft').textContent='';
+  const selected=[...seeds],calc=workspace.simulate(data,selected);
+  $('chosenFiles').replaceChildren();
+  for(const file of selected){
+    const remove=button(file+' ×',()=>{seeds.delete(file);scenario()});
+    remove.disabled=seeds.size===1;
+    $('chosenFiles').append(remove);
+  }
+  $('impactCount').textContent=calc.affected.length+' other files · '+calc.tests.length+' suggested tests';
+  $('plan').textContent=calc.tests.join('\n')||'No tests found. Run the full suite.';
+  $('chains').textContent=calc.affected.map(f=>calc.paths.get(f).join(' → ')).join('\n')||'No other importers.';
+  $('printText').textContent=workspace.report(data,selected);
+}
+function studio(){
+  if(currentData!==data){
+    currentData=data;
+    $('seed').replaceChildren(...files.map(f=>new Option(f,f)));
+    seeds=new Set([root]);$('seed').value=root;
+    $('historyResult').replaceChildren();$('history').hidden=!data.sha;
+    $('interview').replaceChildren();$('draft').textContent='';
+  }
+  const facts=workspace.profile(data);
+  $('intro').textContent=facts.intro;
+  $('reach').textContent=facts.score===null?'No production modules':facts.score+'% · '+facts.reached+' / '+facts.prod.length;
+  $('unreached').textContent=facts.unreached.join('\n')||'None identified.';
+  $('hubs').replaceChildren();
+  for(const [file,count] of facts.hubs.slice(0,7)){
+    const b=button(file+' · '+count,()=>{page('overview');setRoot(file)});
+    b.className='hub';
+    b.style.setProperty('--amount',Math.round(100*count/facts.hubs[0][1])+'%');
+    $('hubs').append(b);
+  }
+  if(!facts.hubs.length)$('hubs').textContent='No internal imports found.';
+  scenario();
+}
+$('addSeed').onclick=()=>{seeds.add($('seed').value);scenario()};
+$('useFocus').onclick=()=>{seeds=new Set([root]);$('seed').value=root;scenario()};
+$('markdown').onclick=()=>saveText('change-review.md',workspace.report(data,[...seeds]));
+$('guide').onclick=()=>saveText('repository-guide.md',workspace.guide(data));
+$('print').onclick=()=>window.print();
+$('practice').onclick=()=>{
+  const f=$('seed').value,sim=workspace.simulate(data,[f]);
+  $('interview').replaceChildren();
+  for(const [q,a] of [
+    ['What does '+f+' import?',data.imports[f].join(', ')||'No indexed imports. Runtime dependencies may exist.'],
+    ['Which test would you run first after changing it?',sim.tests.length?sim.paths.get(sim.tests[0]).join(' → '):'No reachable tests. Explain how you would add an integration test.'],
+    ['Which symbols would you inspect?',data.symbols.filter(s=>s.file===f).slice(0,6).map(s=>s.name+' at line '+s.line).join(', ')||'Inspect module-level code and dynamic imports.']
+  ]){
+    const d=el('details','');d.append(el('summary',q),el('p',a));$('interview').append(d);
+  }
+};
+$('portfolio').onclick=()=>{
+  const facts=workspace.profile(data);
+  $('draft').textContent=data.name+' · '+facts.languages.join(' / ')+'\n'+facts.intro+
+    '\nReview example: '+[...seeds].join(', ')+' → '+$('impactCount').textContent+
+    (data.sha?'\nhttps://github.com/'+data.name+'/tree/'+data.sha:'');
+};
+$('fetchHistory').onclick=async()=>{
+  const repo=data,node=$('historyResult'),b=$('fetchHistory');
+  if(!repo.sha)return;
+  b.disabled=true;node.textContent='Loading recent commits…';
+  try{
+    const response=await fetch('https://api.github.com/repos/'+repo.name+'/commits?per_page=20&sha='+repo.sha,
+      {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+    if(!response.ok)throw Error('GitHub HTTP '+response.status);
+    const items=await response.json();
+    if(repo!==data)return;
+    node.replaceChildren();
+    const authors=new Map();
+    for(const item of items){
+      const person=item.author?.login||item.commit.author.name;
+      authors.set(person,(authors.get(person)||0)+1);
+      const a=el('a',item.commit.author.date.slice(0,10)+' · '+item.commit.message.split('\n')[0]);
+      a.href='https://github.com/'+repo.name+'/commit/'+item.sha;a.target='_blank';a.rel='noopener noreferrer';node.append(a);
+    }
+    node.prepend(el('p',items.length+' commits · '+authors.size+' authors · largest share '+Math.round(100*Math.max(...authors.values())/items.length)+'%'));
+  }catch(err){if(repo===data)node.textContent='History unavailable. '+err.message}
+  finally{b.disabled=false}
+};
+$('compareChanges').onclick=async()=>{
+  const repo=data,node=$('diffResult'),btn=$('compareChanges');
+  if(!repo.sha)return;
+  btn.disabled=true;
+  try{
+    node.textContent='Reading changed paths…';
+    const diff=await githubImport.changes(repo.name,repo.sha,$('revision').value.trim());
+    if(repo!==data)return;
+    const found=new Set(),missing=[];
+    for(const file of diff.files){
+      const name=[file.filename,file.previous_filename].find(f=>f&&Object.hasOwn(repo.imports,f));
+      if(name)found.add(name);else missing.push(file.filename);
+    }
+    if(found.size){seeds=found;scenario()}
+    node.textContent=diff.label+' · '+found.size+' indexed paths\n'+
+      (found.size?'Scenario updated using the loaded graph.':'No matches. Scenario unchanged.')+
+      (missing.length?'\nOutside the loaded graph: '+missing.join(', '):'')+
+      (diff.limited?'\nThe GitHub response may be incomplete.':'');
+  }catch(error){if(repo===data)node.textContent=error.message}
+  finally{btn.disabled=false}
+};

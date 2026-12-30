@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const code = ["web/python.js", "web/github.js"].map(p => fs.readFileSync(p,"utf8")).join("\n");
+const code = ["web/python.js","web/parsers.js","web/languages.js", "web/github.js"].map(p => fs.readFileSync(p,"utf8")).join("\n");
 function importer(fetch) {
   return vm.runInNewContext(code+"\ngithubImport", {fetch, TextDecoder});
 }
@@ -52,7 +52,7 @@ test("pins the source revision and ignores symlinks",async()=>{
   assert.equal(m.requests[2],"https://raw.githubusercontent.com/org/project/"+sha+"/app.py");
   assert.equal(r.selected,"app.py");
 });
-test("large and non-Python repositories stop at the summary",async()=>{
+test("large and unsupported repositories stop at the summary",async()=>{
   for(const entry of [{...blob,size:600000},{...blob,path:"readme.md"}]){
     const m=mock([entry]);
     assert.ok((await m.load()).reason);

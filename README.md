@@ -2,24 +2,34 @@
 
 [**Open the live demo**](https://adilali48.github.io/repomind-ai/) · [Architecture](docs/architecture.md) · [Research report](docs/research.md) · [Build status](https://github.com/adilali48/repomind-ai/actions/workflows/demo.yml)
 
-**Which Python tests should run first after a code change?** RepoMind traces import paths to affected modules, suggests test files and shows the evidence behind each recommendation. It can compare two Git revisions, including dependencies that disappeared when a module was deleted.
+**Which tests should run first after a code change?** RepoMind traces import paths to affected modules, suggests test files and shows the evidence behind each recommendation. It can compare two Git revisions, including dependencies that disappeared when a module was deleted.
 
-## V2 · Analyze a GitHub link
+## V3 · Review Studio
+
+Open **Studio** to combine proposed edits, inspect the shortest paths to tests, export a review as Markdown, or print to PDF. Select a module to generate interview questions, download a repository guide, or draft portfolio notes. Test reachability counts modules imported by test files, directly or transitively. It cannot measure executed lines.
+
+After importing a public repo, use **Studio → Compare** to enter a PR number such as `#12` or a branch name. Changed paths are projected onto the loaded revision. Check the unmatched files before acting. PR review uses the first 100 changed files and branch comparison uses up to 300. This review is read-only. **Load recent commits** shows up to 20 commit messages and the largest author share in that window.
+
+**Assistant** ranks identifiers, calls and graph neighbors. Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
+
+[Release scope and next milestones](docs/v3.md)
+
+## Analyze a GitHub link
 
 Paste a public repository URL into the [dashboard](https://adilali48.github.io/repomind-ai/). Try `https://github.com/adilali48/repomind-ai`. Pasting starts analysis automatically. Typing a valid URL also starts analysis after a short pause. Press Enter or choose **Analyze** for an immediate start.
 
-The browser contacts GitHub directly without credentials, reads the default branch at a single commit, and parses Python files locally with the bundled [Lezer Python grammar](https://github.com/lezer-parser/python). It never runs repository code. **Reset demo** restores the original snapshot. Imported repositories use symbol lookup, including when the local Python server is running.
+The browser contacts GitHub directly without credentials, reads the default branch at a single commit, and parses Python, JavaScript, TypeScript, Java and C++ with bundled Lezer grammars. It never runs repository code. **Reset demo** restores the original snapshot. Imported repositories use symbol lookup, including when the local Python server is running.
 
-- **Overview** shows a file-type summary, folders and the exact commit. For Python projects, the most imported module is selected first. Choose another file to recalculate its impact.
+- **Overview** shows a file-type summary, folders and the exact commit. For supported projects, the most imported module is selected first. Choose another file to recalculate its impact.
 - **Scope** covers conventional root and src layouts, relative imports and common test filenames. Dynamic imports and unusual layouts can be missed. Partial parses display a warning.
-- **Limits** are 350 importable Python files, 512 KiB per file and 8 MiB total. Larger projects and non-Python projects get a summary only. The previous graph stays labeled. Private repositories require a local checkout. GitHub rate limits apply.
-- **Verification** uses `node --test web/github.test.cjs` with Node 22+. Bundled parser licenses are included in `web/python.js`.
+- **Limits** are 350 importable Python files, 512 KiB per file and 8 MiB total. Larger projects and unsupported projects get a summary only. The previous graph stays labeled. Private repositories require a local checkout. GitHub rate limits apply.
+- **Verification** uses `node --test web/*.test.cjs` with Node 22+. Bundled parser licenses are included in `web/python.js` and `web/parsers.js`.
 
 ## Explore the bundled example
 
 1. Open the [interactive dashboard](https://adilali48.github.io/repomind-ai/) and select `repomind.py`.
 2. Click a test node to see its shortest path. Open **Impact** to review all suggested tests or download JSON.
-3. In **Assistant**, enter `reverse_graph` to find the definition and possible callers. The public demo searches a snapshot of this repository.
+3. In **Assistant**, enter `reverse_graph` to find the definition and possible callers. The demo searches the current snapshot or imported project.
 4. Open **Benchmark** to compare four trained models with a recent failure rate baseline on a separate CI dataset.
 
 The static analyzer requires Python 3.12 and the standard library. Git comparisons also require Git. The [ML experiment](ml/README.md) has its own optional dependencies.
