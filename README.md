@@ -1,8 +1,23 @@
 # RepoMind AI
 
-**If I change one Python file, which tests should I run first?**
+[**Open the live demo**](https://adilali48.github.io/repomind-ai/) · [Architecture](docs/architecture.md) · [Research report](docs/research.md) · [Build status](https://github.com/adilali48/repomind-ai/actions/workflows/demo.yml)
 
-RepoMind traces imports backwards from a changed file and shows a shortest path to each potential dependent. The first milestone is a local, deterministic baseline for a study of regression prediction. A separate [CI ranking experiment](ml/README.md) compares four trained models with a recent failure rate baseline. The Git analyzer still uses static imports.
+**Which Python tests should run first after a code change?** RepoMind traces import paths to affected modules, suggests test files and shows the evidence behind each recommendation. It can compare two Git revisions, including dependencies that disappeared when a module was deleted.
+
+## Try it in one minute
+
+1. Open the [interactive dashboard](https://adilali48.github.io/repomind-ai/) and select `repomind.py`.
+2. Click a test node to see its shortest path. Open **Impact** to review all suggested tests or download JSON.
+3. In **Assistant**, enter `reverse_graph` to find the definition and possible callers. The public demo searches a snapshot of this repository.
+4. Open **Benchmark** to compare four trained models with a recent failure rate baseline on a separate CI dataset.
+
+The static analyzer requires Python 3.12 and the standard library. Git comparisons also require Git. The [ML experiment](ml/README.md) has its own optional dependencies.
+
+```bash
+git clone https://github.com/adilali48/repomind-ai.git
+cd repomind-ai
+python repomind.py examples/shop --changed pricing.py
+```
 
 ## Explore the dashboard
 
@@ -25,6 +40,17 @@ python dashboard.py . --out dashboard-demo.html
 ```
 
 Use a single Python import root. For the checkout example, run `python dashboard.py examples/shop --focus pricing.py`. The local server binds to 127.0.0.1 and can return source snippets. Keep it local. The HTML export includes filenames, symbol names, call expressions and parser warnings. Inspect it before sharing.
+
+## Run the public demo in Docker
+
+```bash
+docker build -t repomind-demo .
+docker run --rm -p 127.0.0.1:8080:8080 repomind-demo
+```
+
+Open [the container dashboard](http://127.0.0.1:8080/). The image serves a static export generated at build time. For source snippets and natural-language retrieval, use the local Python server above.
+
+The [release workflow](.github/workflows/demo.yml) runs core and ML tests, builds the container, requests its homepage and compares the response byte for byte with a fresh HTML export. After verification, a main-branch release publishes only that page to GitHub Pages. Pull requests only run checks.
 
 ## Ask the codebase
 
@@ -49,15 +75,7 @@ For example, the third command links the definition of `subtotal` in `pricing.py
 
 On the ABB Paint Control benchmark the recent failure rate baseline caught **31 of 112** held-out pass-to-fail transitions while selecting 844 of 4,069 test opportunities. The graph model caught 28. [Read the evaluation and reproduce it](ml/README.md).
 
-## Try the checkout demo
-
-Use Python 3.12. The analyzer uses only the standard library and parses files without executing the scanned project.
-
-```bash
-git clone https://github.com/adilali48/repomind-ai.git
-cd repomind-ai
-python repomind.py examples/shop --changed pricing.py
-```
+## Checkout demo output
 
 ```text
 3 modules | 2 potential dependents
@@ -124,6 +142,8 @@ Conditional imports may overestimate impact. Dynamic imports, runtime path chang
 python -m unittest discover -s tests -v
 python -m unittest discover -s examples/shop -v
 ```
+
+For the optional ML tests, install the [benchmark requirements](ml/requirements.txt) in a virtual environment and run `python -m unittest ml.test_benchmark -v`.
 
 ## Research roadmap
 

@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -31,9 +31,9 @@ jobs:
         run: |
           docker build -t repomind-demo .
           docker run --rm -d --name demo -p 127.0.0.1:8080:8080 repomind-demo
+          trap 'docker logs demo; docker stop demo' EXIT
           mkdir _site
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o _site/index.html
-          docker stop demo
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 http://127.0.0.1:8080/ -o _site/index.html
           python dashboard.py . --focus repomind.py --out reference.html
           cmp reference.html _site/index.html
       - uses: actions/upload-pages-artifact@v4
