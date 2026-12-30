@@ -93,7 +93,7 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 #printText{display:none}
 @media(max-width:620px){nav button{font-size:12px}nav{gap:4px}}
 @media print{body{background:white;color:black}header,main{display:none}#printText{display:block;color:black;white-space:pre-wrap;font:12pt/1.55 system-ui}}
-#caseData{width:100%;padding:12px;background:#101823;color:inherit;border:1px solid #323e4f;border-radius:8px;resize:vertical;box-sizing:border-box}
+#caseData,#docText{width:100%;padding:12px;background:#101823;color:inherit;border:1px solid #323e4f;border-radius:8px;resize:vertical;box-sizing:border-box}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
@@ -151,6 +151,20 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <details><summary>Unreached modules</summary><pre id="unreached"></pre></details>
 <h2>Most imported files</h2><div id="hubs"></div>
 </div></div>
+<div class="card pad">
+<h2>Documentation generator</h2>
+<p>Use the scenario file above to focus a Markdown draft. Review declarations, comments and file names before sharing. Downloads leave the repository unchanged.</p>
+<div class="flex"><select id="docKind" aria-label="Document type">
+<option value="readme">README</option><option value="api">Function reference</option><option value="architecture">Architecture overview</option>
+</select><button id="docBuild" class="primary">Generate Markdown</button>
+<button id="docAI" hidden>Add on-device summary</button></div>
+<p id="docStatus" role="status" class="mint"></p>
+<div id="docOutput" hidden>
+<label for="docText">Edit Markdown before downloading</label>
+<textarea class="mono" id="docText" rows="12" spellcheck="false"></textarea>
+<button id="docSave">Download Markdown</button>
+</div>
+</div>
 <div class="card pad" id="casePanel">
 <div class="flex"><h2>Test case generator</h2><select id="caseSymbol" aria-label="Definition to test"></select><button id="tryCases" hidden>Try subtotal example</button></div>
 <p>Choose a scenario file above, then select a definition. Changing either resets the draft. Review imports and expected results before running tests in an isolated environment.</p>
@@ -430,10 +444,10 @@ function display(payload){
  $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
  $('messages').replaceChildren();
- clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
+ resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
-  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();}
+  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();enableDocAI();}
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';
@@ -508,6 +522,7 @@ urlBox.oninput=e=>{
 urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 /* BUNDLE_tasks */
 /* BUNDLE_testgen */
+/* BUNDLE_docs */
 /* BUNDLE_studio */
 display(original);
 </script>

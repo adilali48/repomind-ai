@@ -133,6 +133,7 @@ function enableRefactors(){
 }
 
 function showReview(){
+  showDocument();
   setupCases();
   const file=$('seed').value,review=inspectModule(data,file);
   const list=$('findings');
@@ -245,4 +246,59 @@ $('caseAI').onclick=async()=>{
   }catch{
     if(t===caseTarget&&old===$('caseData').value)$('caseStatus').textContent='No valid model suggestions. Existing draft retained.';
   }finally{if(t===caseTarget)$('caseAI').disabled=false}
+};
+
+// Drafts belong to a single loaded snapshot. Switching modules keeps local edits.
+const drafts=new Map();
+let activeDocument=null;
+function enableDocAI(){
+  $('docAI').hidden=$('taskLabel').hidden||!activeDocument||activeDocument.enhanced;
+  $('docAI').disabled=!!activeDocument?.busy;
+}
+function resetDocuments(){
+  drafts.clear();
+  activeDocument=null;
+  $('docText').value='';
+  $('docOutput').hidden=true;
+  $('docStatus').textContent='';
+  enableDocAI();
+}
+function documentKey(){
+  return $('docKind').value+'|'+$('seed').value;
+}
+function showDocument(){
+  activeDocument=drafts.get(documentKey());
+  $('docOutput').hidden=!activeDocument;
+  $('docBuild').disabled=!!activeDocument;
+  $('docText').value=activeDocument?.text||'';
+  $('docSave').textContent='Download '+(activeDocument?.name||'Markdown');
+  $('docStatus').textContent=$('seed').value+' · '+(activeDocument?.status||'Choose a document type to begin.');
+  enableDocAI();
+}
+$('docKind').onchange=showDocument;
+$('docBuild').onclick=()=>{
+  const draft=documentation.build(data,$('seed').value,$('docKind').value);
+  draft.status='Draft ready · edits stay in this tab until the repository changes.';
+  drafts.set(documentKey(),draft);
+  showDocument();
+};
+$('docText').oninput=()=>{activeDocument.text=$('docText').value};
+$('docSave').onclick=()=>saveText(activeDocument.name,activeDocument.text);
+$('docAI').onclick=async()=>{
+  const draft=activeDocument,originalText=draft.text;
+  draft.busy=true;
+  draft.status='Preparing summary…';
+  showDocument();
+  try{
+    const text=await documentation.enhance(window.LanguageModel,draft);
+    if(draft.text===originalText){
+      draft.text=text;
+      draft.status='Summary added. Verify the cited lines.';
+      draft.enhanced=true;
+    }else draft.status='Draft changed. Request a fresh summary.';
+  }catch{draft.status='Summary unavailable or citations invalid. Draft retained.'}
+  finally{
+    draft.busy=false;
+    if(activeDocument===draft)showDocument();
+  }
 };

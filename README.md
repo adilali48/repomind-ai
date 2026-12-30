@@ -14,6 +14,10 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
+**Documentation generator** uses the scenario file as the focus for three editable Markdown drafts. Choose **Generate Markdown** to start. The README lists frequently imported files and related tests. The function reference includes line ranges, indexed calls, recognizable declarations and available Python docstrings. Architecture includes a Mermaid diagram around the file, test paths and a repository import map. Imported GitHub references point to the analyzed commit.
+
+Edits stay in the tab until reload or repository change. Download drafts before switching repositories. Review names, comments and default arguments before sharing. An optional on-device summary uses indexed metadata and up to three 800-character excerpts. Citation numbers are checked, but claims still need review. No draft is committed automatically.
+
 **Test case generator** in Studio builds a test plan for the selected definition. Choose **Try subtotal example** on the public demo, preview three example cases and download `test_subtotal.py`. To reproduce locally, inspect the draft, place it in the repository root and run `python -m unittest test_subtotal` in an isolated checkout.
 
 - Plans use indexed calls, related tests and simple branch hints. Methods, non-Python definitions and metadata-only reports get a text plan.
