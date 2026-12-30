@@ -1,7 +1,7 @@
 let seeds=new Set(),currentData=null;
 function saveText(name,text){
   const a=el('a','');
-  a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.txt')?'text/plain;charset=utf-8':'text/markdown;charset=utf-8'}));
+  a.href=URL.createObjectURL(new Blob([text],{type:!name.endsWith('.md')?'text/plain;charset=utf-8':'text/markdown;charset=utf-8'}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function scenario(){
@@ -133,6 +133,7 @@ function enableRefactors(){
 }
 
 function showReview(){
+  setupCases();
   const file=$('seed').value,review=inspectModule(data,file);
   const list=$('findings');
   list.replaceChildren();
@@ -161,3 +162,87 @@ function showReview(){
   enableRefactors();
 }
 $('seed').onchange=showReview;
+
+let caseTarget=null;
+function enableCaseAI(){
+  $('caseAI').hidden=$('taskLabel').hidden||!caseTarget?.source;
+}
+function clearCases(){
+  caseTarget=null;
+  for(const id of ['casePlan','caseCode','caseStatus','caseExcerpt','caseHelp'])$(id).textContent='';
+  $('caseData').value='';
+  $('caseEditor').hidden=$('caseSource').hidden=$('caseSave').hidden=true;
+  $('caseSource').open=$('casePreview').open=false;
+  $('caseAI').disabled=false;
+  enableCaseAI();
+}
+function previewCases(){
+  $('caseSave').disabled=true;
+  $('caseCode').textContent='';
+  try{
+    $('caseCode').textContent=testgen.render(caseTarget,$('caseData').value);
+    $('caseStatus').textContent='Draft ready · unverified';
+    $('caseSave').disabled=false;
+  }catch(e){$('caseStatus').textContent=e.message}
+}
+function selectCase(s){
+  clearCases();
+  if(!s){
+    $('casePlan').textContent='No definitions indexed. Choose another file.';
+    return;
+  }
+  const t=caseTarget=testgen.target(data,s);
+  $('casePlan').textContent=t.plan;
+  $('caseExcerpt').textContent=t.source;
+  $('caseSource').hidden=!t.source;
+  $('caseSave').hidden=$('caseSave').disabled=false;
+  $('caseSave').textContent=t.python?'Download unittest (.py)':'Download test plan';
+  enableCaseAI();
+  if(!t.python){
+    $('caseStatus').textContent='Test plan only. Python export requires a supported top-level def with source.';
+    return;
+  }
+  $('caseEditor').hidden=false;
+  const examples=testgen.examples(t);
+  $('caseHelp').textContent=examples.length?'Examples inferred from the return expression. Check the input domain.':
+    'Enter cases from the function contract. Format example only — [{"args":[1,2],"expected":3}]';
+  $('caseData').value=JSON.stringify(examples);
+  previewCases();
+}
+function setupCases(){
+  const symbols=data.symbols.filter(s=>s.file===$('seed').value);
+  const picker=$('caseSymbol');
+  picker.replaceChildren(...symbols.map((s,i)=>new Option(s.name+' · L'+s.line,i)));
+  picker.disabled=!symbols.length;
+  picker.onchange=()=>selectCase(symbols[picker.selectedIndex]);
+  $('tryCases').hidden=data!==original||!data.symbols.some(s=>s.file==='examples/shop/pricing.py'&&s.name==='subtotal'&&s.context);
+  selectCase(symbols[0]);
+}
+$('tryCases').onclick=()=>{
+  $('seed').value='examples/shop/pricing.py';
+  showReview();
+};
+$('caseData').oninput=()=>{$('caseHelp').textContent='Edited cases · check inputs and expected results.';previewCases()};
+$('caseSave').onclick=()=>{
+  if(caseTarget.python)saveText('test_'+caseTarget.name+'.py',$('caseCode').textContent);
+  else saveText('test-plan.txt',$('casePlan').textContent);
+};
+$('caseAI').onclick=async()=>{
+  const t=caseTarget,old=$('caseData').value;
+  $('caseAI').disabled=true;
+  $('caseStatus').textContent='Preparing suggestions…';
+  try{
+    const result=await testgen.suggest(window.LanguageModel,t);
+    if(t!==caseTarget||old!==$('caseData').value)return;
+    if(t.python){
+      $('caseData').value=JSON.stringify(result);
+      previewCases();
+      $('caseHelp').textContent='On-device suggestions [1] · Verify every expected result.';
+    }else{
+      $('casePlan').textContent=t.plan+'\n\n'+result;
+      $('caseStatus').textContent='Suggested plan · unverified';
+    }
+  }catch{
+    if(t===caseTarget&&old===$('caseData').value)$('caseStatus').textContent='No valid model suggestions. Existing draft retained.';
+  }finally{if(t===caseTarget)$('caseAI').disabled=false}
+};

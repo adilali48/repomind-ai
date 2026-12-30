@@ -93,6 +93,7 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 #printText{display:none}
 @media(max-width:620px){nav button{font-size:12px}nav{gap:4px}}
 @media print{body{background:white;color:black}header,main{display:none}#printText{display:block;color:black;white-space:pre-wrap;font:12pt/1.55 system-ui}}
+#caseData{width:100%;padding:12px;background:#101823;color:inherit;border:1px solid #323e4f;border-radius:8px;resize:vertical;box-sizing:border-box}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
@@ -150,6 +151,21 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <details><summary>Unreached modules</summary><pre id="unreached"></pre></details>
 <h2>Most imported files</h2><div id="hubs"></div>
 </div></div>
+<div class="card pad" id="casePanel">
+<div class="flex"><h2>Test case generator</h2><select id="caseSymbol" aria-label="Definition to test"></select><button id="tryCases" hidden>Try subtotal example</button></div>
+<p>Choose a scenario file above, then select a definition. Changing either resets the draft. Review imports and expected results before running tests in an isolated environment.</p>
+<pre id="casePlan"></pre>
+<details id="caseSource"><summary>Source excerpt [1]</summary><pre id="caseExcerpt"></pre></details>
+<div id="caseEditor" hidden>
+<p id="caseHelp"></p>
+<label for="caseData">Cases · JSON array of positional arguments and expected results</label>
+<textarea id="caseData" class="mono" rows="5" maxlength="16000" spellcheck="false"></textarea>
+<details id="casePreview"><summary>Preview Python unittest</summary><pre id="caseCode"></pre></details>
+</div>
+<p id="caseStatus" role="status" class="mint"></p>
+<div class="flex"><button id="caseSave" class="primary">Download tests</button><button id="caseAI" hidden>Suggest cases on device</button></div>
+<p>AI suggestions require an available on-device model and source code. The dashboard never runs generated tests.</p>
+</div>
 <div class="card pad" id="reviewPanel">
 <div class="flex"><h2>Code review &amp; refactoring</h2><button id="saveChecks">Download checklist</button></div>
 <p id="reviewInfo" class="mono mint" aria-live="polite"></p>
@@ -414,10 +430,10 @@ function display(payload){
  $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
  $('messages').replaceChildren();
- $('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
+ clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
-  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();}
+  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();}
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';
@@ -491,6 +507,7 @@ urlBox.oninput=e=>{
 };
 urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 /* BUNDLE_tasks */
+/* BUNDLE_testgen */
 /* BUNDLE_studio */
 display(original);
 </script>

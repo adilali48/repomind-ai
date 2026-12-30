@@ -14,6 +14,12 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
+**Test case generator** in Studio builds a test plan for the selected definition. Choose **Try subtotal example** on the public demo, preview three example cases and download `test_subtotal.py`. To reproduce locally, inspect the draft, place it in the repository root and run `python -m unittest test_subtotal` in an isolated checkout.
+
+- Plans use indexed calls, related tests and simple branch hints. Methods, non-Python definitions and metadata-only reports get a text plan.
+- For ordinary top-level Python functions with source, enter JSON cases such as `[{"args":[150,2],"expected":300}]`. Up to 20 cases can check positional arguments and JSON-compatible return values. Adjust import paths for package layouts. Simple arithmetic and length expressions get starter examples.
+- With a ready browser LanguageModel, **Suggest cases on device** uses up to 2,400 characters of source. Review suggestions before use. Generated expectations may repeat bugs. The page never runs the downloaded code. Importing another project can execute its initialization code, so use an isolated environment.
+
 **Code review & refactoring** updates when you select a scenario file in Studio. It follows import paths to show a cycle, flags definitions spanning at least 40 lines and modules with six or more internal dependencies, and checks for reachable tests. These thresholds are heuristics. Download a plain-text checklist with verification steps and suggested tests. The checklist omits source excerpts.
 
 For a large definition with available source, expand its excerpt. Compatible browsers with a ready LanguageModel can generate a refactoring example on demand using up to 1,800 characters. Check any proposed change manually. Citation checks validate reference numbers only. The dashboard never applies suggestions or runs tests.
