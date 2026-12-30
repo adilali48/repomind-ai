@@ -397,3 +397,88 @@ $('qAI').onclick=async()=>{
   }catch{if(result===qualityResult)notes.textContent='Local suggestions unavailable. Review the measured functions below.'}
   finally{if(result===qualityResult)$('qAI').disabled=false}
 };
+
+let riskHistory=null,riskController=null;
+function resetForecast(){
+  riskController?.abort();
+  riskController=null;riskHistory=null;
+  $('riskReport').hidden=$('riskControls').hidden=$('cancelRisk').hidden=true;
+  $('loadRisk').hidden=!data.sha;
+  $('riskDownload').onclick=null;
+  for(const id of ['riskLabels','riskList','riskWeights','riskStatus','riskCoverage','riskEval','riskCompare','riskTitle'])$(id).replaceChildren();
+}
+function showForecast(){
+  if(riskHistory||riskController||$('riskStatus').textContent)return;
+  if(data.replay){
+    useHistory(data.replay.map(c=>({...c,fix:risk.hint(c.title)})));
+  }else $('riskStatus').textContent=data.sha?
+    'Load up to 24 first-parent commits from GitHub, one public API request each. The scan starts at '+data.sha.slice(0,7)+'.':
+    'Import a public GitHub repository above to load its history.';
+}
+$('loadRisk').onclick=async()=>{
+  const controller=riskController=new AbortController();
+  $('loadRisk').hidden=true;$('cancelRisk').hidden=false;
+  try{
+    const history=await risk.load(data,controller.signal,n=>{
+      if(controller===riskController)$('riskStatus').textContent='Reading commit '+n+' of up to 24…';
+    });
+    if(controller===riskController)useHistory(history);
+  }catch(err){
+    if(controller===riskController){
+      $('riskStatus').textContent=controller.signal.aborted?'History scan cancelled.':'History unavailable. '+err.message;
+      $('loadRisk').hidden=false;
+    }
+  }finally{
+    if(controller===riskController){$('cancelRisk').hidden=true;riskController=null}
+  }
+};
+$('cancelRisk').onclick=()=>riskController?.abort();
+function useHistory(history){
+  riskHistory=history;
+  $('riskReport').hidden=$('riskControls').hidden=false;
+  $('riskLabels').replaceChildren();
+  for(const c of history.slice().reverse()){
+    const line=el('div','','flex'),link=el('a',c.sha.slice(0,7)),box=el('input',''),label=el('label','');
+    link.href='https://github.com/'+(data.replay?'adilali48/repomind-ai':data.name)+'/commit/'+c.sha;
+    link.target='_blank';link.rel='noopener noreferrer';
+    box.type='checkbox';box.checked=c.fix;
+    box.onchange=()=>{c.fix=box.checked;rankFiles()};
+    label.append(box,document.createTextNode(' '+c.title));
+    line.append(link,label);$('riskLabels').append(line);
+  }
+  $('riskTarget').value=risk.rank(history,files,'fix').weights?'fix':'change';
+  rankFiles();
+}
+$('riskTarget').onchange=rankFiles;
+function rankFiles(){
+  const target=$('riskTarget').value;
+  const {rows,weights,metrics,missing,positives}=risk.rank(riskHistory,files,target);
+  const count=riskHistory.filter(c=>c.fix).length;
+  const scope=data.replay?'RepoMind Python replay':'GitHub history';
+  $('riskStatus').textContent=scope+' through '+riskHistory.at(-1).sha.slice(0,7)+' · '+riskHistory.length+
+    ' commits · '+count+' labeled fixes. '+(target==='change'?'Forecasting edits only.':'Forecasting touches in fix-labeled commits.');
+  $('riskTitle').textContent=weights?(target==='fix'?'Bug-fix review order':'Change review order'):'Recent activity only';
+  $('riskCoverage').textContent=(weights?'Logistic regression':'Insufficient evidence for this model. Sorted by recency')+
+    ' · '+positives+' commits with eligible positives · '+rows.length+' paths ranked · '+missing+' without history.';
+  $('riskWeights').textContent=weights?risk.names.map((name,i)=>name+' · '+weights[i].toFixed(3)).join('\n'):'No fitted weights.';
+  $('riskEval').textContent=metrics?.total?'Top 20% · model caught '+metrics.hits+' of '+metrics.total+' eligible file touches.':
+    metrics?'No eligible positive touches in the evaluation period.':'Insufficient training history for a time split.';
+  $('riskCompare').textContent=metrics?.total?'Recency baseline caught '+metrics.baseline+' of '+metrics.total+
+    '. Each method selected '+metrics.selected+' file slots over '+(riskHistory.length-metrics.cut)+' commits.':'';
+  const list=$('riskList');
+  list.replaceChildren();
+  if(!rows.length)list.textContent='No indexed paths matched the loaded history.';
+  rows.forEach((r,i)=>{
+    const card=el('article',''),line=el('div','','row');
+    line.append(el('b',(i+1)+'. '+r.file,'mono'),button('Review in Studio',()=>reviewFile(r.file)));
+    card.append(line,el('p',r.touches+' touches · '+r.fixes+' labeled fixes · '+Math.round(5*r.x[1])+
+      ' touches in last five · last seen '+riskHistory[r.last].sha.slice(0,7)));
+    list.append(card);
+  });
+  $('riskDownload').onclick=()=>saveText('risk-ranking.json',JSON.stringify({
+    repository:data.name,revision:riskHistory.at(-1).sha,scope,target,
+    model:weights?'logistic regression':'recency only',features:risk.names,weights,metrics,
+    warning:'Commit labels are proxies. Ranks are not bug probabilities.',
+    history:riskHistory.map(c=>({sha:c.sha,fix:c.fix})),rows
+  },null,2));
+}

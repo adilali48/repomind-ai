@@ -105,10 +105,20 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 #quality .qBar .low{background:#f5bd76}
 #quality .mono{white-space:pre-wrap}
 @media(max-width:620px){nav button{font-size:12px}nav{column-gap:5px}}
+#riskControls[hidden]{display:none}
+#forecast{overflow-wrap:anywhere}
+#forecast .pad>*+*{margin-top:12px}
+#forecast .grid{margin-top:16px}
+#riskList,#riskLabels{max-height:510px;overflow:auto}
+#riskList article,#riskLabels .flex{padding:12px 0;border-top:1px solid var(--line)}
+#riskList article p{margin-top:6px}
+#riskLabels a{color:var(--blue)}
+#riskLabels label{flex:1}
+@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(4,1fr)}nav strong{grid-column:1/-1}}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
-<button data-page="overview" class="active">Overview</button><button data-page="report">Impact</button><button data-page="assistant">Assistant</button><button data-page="studio">Studio</button><button data-page="quality">Quality</button><button data-page="benchmark">Benchmark</button>
+<button data-page="overview" class="active">Overview</button><button data-page="report">Impact</button><button data-page="assistant">Assistant</button><button data-page="studio">Studio</button><button data-page="quality">Quality</button><button data-page="forecast">Risk</button><button data-page="benchmark">Benchmark</button>
 <span class="tag" id="mode"></span>
 </nav></header>
 <main class="wrap">
@@ -146,6 +156,25 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <option value="hybrid">Hybrid search</option><option value="lexical">Keyword search</option></select></div><p id="help"></p><label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label></div><div id="messages" aria-live="polite"></div>
 <div id="prompts" class="flex pad"></div>
 <form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
+<section id="forecast" hidden>
+<div class="card pad">
+<div class="row"><h2>Git history forecast</h2>
+<div class="flex"><button class="primary" id="loadRisk">Analyze commit history</button><button id="cancelRisk" hidden>Cancel</button></div></div>
+<p id="riskStatus" role="status"></p>
+<p>Fix labels start from commit titles. A file touched by a fix may be a test or supporting code. Treat the ranking as a review queue, never as proof of a bug.</p>
+<div class="flex" id="riskControls" hidden>
+<select id="riskTarget" aria-label="Prediction target"><option value="fix">Next commit · bug-fix touches</option><option value="change">Next commit · any change</option></select>
+<button id="riskDownload">Download ranking</button></div>
+</div>
+<div id="riskReport" hidden>
+<div class="grid"><div class="card pad"><h2 id="riskTitle"></h2><p id="riskCoverage"></p><div id="riskList"></div></div>
+<div class="card pad"><h2>Chronological evaluation</h2><p id="riskEval" class="mint"></p><p id="riskCompare"></p>
+<details><summary>How the ranking works</summary>
+<p>Logistic regression uses prior touch frequency, recent touches, recency, prior fix share and whether the last commit touched each file. Training needs at least six commits, two positive commits with previously seen paths and a negative example. New files enter after their first touch.</p>
+<p>Evaluation freezes weights after the first 70% of commits. Each later commit updates history after scoring. Both methods select the top 20% of previously observed paths, rounded up. The baseline picks most recently changed files. Final ranks use all loaded commits and only currently indexed files.</p>
+<pre id="riskWeights"></pre></details>
+<h2>Review fix labels</h2><p>Check a commit if it fixes a bug. Changes retrain the ranking locally and reset when the repository changes.</p>
+<div id="riskLabels"></div></div></div></div></section>
 <section id="quality" hidden>
 <div class="row"><label><input type="checkbox" id="qTests"> Include test files</label>
 <div class="flex"><button id="qAI" hidden>Prioritize on device</button><button id="qSave">Download quality report</button></div></div>
@@ -432,7 +461,7 @@ function chart(){
  $('benchText').textContent=fmt(best.selected)+' of '+fmt(counts.pairs)+' test opportunities were selected. '+(counts.failures-best.caught)+' failures were missed.';
 }
 $('metric').onchange=chart;
-const titles={quality:'Code quality',studio:'Review studio',overview:'Repository overview',report:'Change impact',assistant:'Code assistant',benchmark:'ML benchmark'};
+const titles={forecast:'File risk ranking',quality:'Code quality',studio:'Review studio',overview:'Repository overview',report:'Change impact',assistant:'Code assistant',benchmark:'ML benchmark'};
 function page(id){
  for(const p of Object.keys(titles))$(p).hidden=p!==id;
  for(const btn of document.querySelectorAll('[data-page]'))btn.classList.toggle('active',btn.dataset.page===id);
@@ -442,6 +471,7 @@ function page(id){
  if(id==='overview')draw();
  if(id==='studio')studio();
  if(id==='quality')showQuality();
+ if(id==='forecast')showForecast();
  if(id==='assistant'){
   $('prompts').replaceChildren();
   const item=data.symbols.find(b=>b.file===root&&!b.name.startsWith('_'))||data.symbols[0];
@@ -472,7 +502,7 @@ function display(payload){
  $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
  $('messages').replaceChildren();
- resetQuality();resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
+ resetForecast();resetQuality();resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
   if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();enableDocAI();enableQualityAI();}
@@ -552,6 +582,7 @@ urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 /* BUNDLE_testgen */
 /* BUNDLE_docs */
 /* BUNDLE_quality */
+/* BUNDLE_risk */
 /* BUNDLE_studio */
 display(original);
 </script>

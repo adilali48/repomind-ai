@@ -1,0 +1,142 @@
+[
+  {
+    "sha": "7ba2925d81302092ec82cf583fe65f6d10631ff8",
+    "title": "Initial commit",
+    "files": []
+  },
+  {
+    "sha": "4977a2b9f65eb159c93557c5619ff307e51fa8fc",
+    "title": "Trace Python change impact and suggest tests with shortest import paths",
+    "files": [
+      "examples/shop/checkout.py",
+      "examples/shop/pricing.py",
+      "examples/shop/test_checkout.py",
+      "repomind.py",
+      "tests/test_analysis.py"
+    ]
+  },
+  {
+    "sha": "d0cea75e445bd8299c4436a82045a9fb14720e8a",
+    "title": "Compare Python impact across Git revisions and retain deleted-module evidence",
+    "files": [
+      "git_impact.py",
+      "repomind.py",
+      "tests/test_git.py"
+    ]
+  },
+  {
+    "sha": "f4b23b955e20e8c7efba4aa47999e07593ca04f1",
+    "title": "Explore Python dependencies and Git impact paths in an offline interactive graph",
+    "files": [
+      "repomind.py",
+      "tests/test_html.py"
+    ]
+  },
+  {
+    "sha": "379ac93619dd0d9fc8efbb907080dc29ddc865b8",
+    "title": "Mine chronological change/test features and add paired RepoMind replay evidence",
+    "files": [
+      "dataset.py",
+      "tests/test_dataset.py"
+    ]
+  },
+  {
+    "sha": "670ef23c4b97197025d8eac4ade744ba18854636",
+    "title": "Benchmark CI failure ranking on ABB Paint Control and export graph model weights",
+    "files": [
+      "ml/__init__.py",
+      "ml/benchmark.py",
+      "ml/rank.py",
+      "ml/test_benchmark.py"
+    ]
+  },
+  {
+    "sha": "3cd02720627616c6032f0fed13ac9f582113688d",
+    "title": "Add graph-assisted Python code search, source citations and optional local chat generation",
+    "files": [
+      "ask.py",
+      "ml/benchmark.py",
+      "tests/test_ask.py"
+    ]
+  },
+  {
+    "sha": "14e1642ae42f3bc20888aca455910c765338661a",
+    "title": "Add responsive impact dashboard, offline snapshot and local assistant integration",
+    "files": [
+      "dashboard.py",
+      "tests/test_dashboard.py"
+    ]
+  },
+  {
+    "sha": "5bf888dae7cd262a20e4dd3e5d60330c7fefd581",
+    "title": "Test the Python suite and publish the verified static container to GitHub Pages",
+    "files": []
+  },
+  {
+    "sha": "d6fa430613eb17c4cffeb254d9f2cb9eff22db03",
+    "title": "Retry container startup resets and document architecture, CI experiment and public demo",
+    "files": []
+  },
+  {
+    "sha": "84e87a0e5c4a1ea79f7ba1176b71d128ffcedb8b",
+    "title": "Analyze public GitHub repositories on paste with a browser-side Python parser",
+    "files": [
+      "dashboard.py"
+    ]
+  },
+  {
+    "sha": "24b5851e9438eb26cf232db7aa07bd458d1b70ea",
+    "title": "Automatically analyze valid repository links even without clipboard event metadata",
+    "files": []
+  },
+  {
+    "sha": "cb039d1b6013b99034038b1194c7e72b077120bd",
+    "title": "Launch V3 Review Studio with multi-language imports, change scenarios and cited search",
+    "files": [
+      "dashboard.py"
+    ]
+  },
+  {
+    "sha": "90f1973f6c48142b9c6681d153d6287df3c58009",
+    "title": "Add automated Python PR impact summaries and seven evidence-based Studio review tasks",
+    "files": [
+      "dashboard.py",
+      "review.py",
+      "tests/test_review.py"
+    ]
+  },
+  {
+    "sha": "cb5e099ba535d941d67f7c3d1dbc10cc32c36d0e",
+    "title": "Add browser hybrid code retrieval with source excerpts, citation links and a reproducible search evaluation",
+    "files": [
+      "dashboard.py",
+      "tests/test_dashboard.py"
+    ]
+  },
+  {
+    "sha": "aa53d6d4d98adaacdfd2e2533bb91503886fd9d7",
+    "title": "Add automatic module reviews, downloadable checklists and optional on-device refactoring suggestions",
+    "files": []
+  },
+  {
+    "sha": "b77704cbb59533c251b4036dbb63d1d2f37cd5da",
+    "title": "Generate per-definition test plans and editable Python unittest drafts in Studio",
+    "files": [
+      "dashboard.py"
+    ]
+  },
+  {
+    "sha": "abbfa88f413aae7b6f90e10e6aa41a4919abd31d",
+    "title": "Add editable Markdown documentation, definition references and import diagrams to Studio",
+    "files": [
+      "dashboard.py"
+    ]
+  },
+  {
+    "sha": "8773707663d7ba07f82de70bb31f77ff7c2dbe6a",
+    "title": "Add quality dashboard with parser-based complexity, duplicate previews and explainable file scores",
+    "files": [
+      "dashboard.py"
+    ]
+  }
+]

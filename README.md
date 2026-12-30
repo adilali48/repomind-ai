@@ -14,6 +14,17 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
+## File risk ranking
+
+Open **Risk** to replay the [19-commit Python snapshot](web/history.json) through [8773707](https://github.com/adilali48/repomind-ai/commit/8773707663d7ba07f82de70bb31f77ff7c2dbe6a). For a public import, **Analyze commit history** follows up to 24 first parents from the loaded SHA. This uses one public GitHub API call per revision. Rate limits, missing history or a commit with 300 or more files stop the scan. The dashboard keeps labels in memory and exports a JSON report.
+
+- **Targets.** Forecast whether the next commit touches a file, or touches it in a fix-labeled commit. The initial fix flags are English title hints. Review linked commits and correct the flags to refit. Supporting changes, tests and ambiguous titles make these noisy labels. The ranking does not establish that a file contains a defect.
+- **Training.** Each previously observed path contributes a row before each commit. Features use prior touch rate, touches in the last five commits, reciprocal distance from the last touch, prior fix share and last-commit activity. Renamed paths restart their history. Class-balanced logistic regression uses 90 full-batch updates and an L2 coefficient of 0.025. With fewer than six commits, two eligible positive commits or one negative example, the UI falls back to recency. Unseen paths have no rank.
+- **Evaluation.** Fit on the first 70% of commits rounded down. Freeze weights and update history only after each later prediction. Compare top-20% recall with descending last-touch order, using path names to break ties. Final ranks refit on all observations and filter to the loaded index. Editing labels after viewing results makes this exploratory.
+- **Demo result.** Across the final six commits, logistic regression caught 5 of 6 eligible file edits and recency caught 6 of 6. Each selected 24 path slots. No titles triggered a fix label. There is no measured bug-prediction accuracy for this sample. The fix-target tests use synthetic labels. Run `node --test web/risk.test.cjs` to reproduce.
+
+## Code quality and documentation
+
 **Quality** ranks files and functions, previews repeated blocks, links to Studio reviews and downloads a plain-text report. Test files are excluded by default. GitHub imports use loaded files. Python snapshots scan complete function excerpts only when exported with `--include-context`. Missing source, incomplete excerpts and unsupported syntax can leave files unscored. No repository code is executed.
 
 - Estimated complexity starts at one per function and adds recognized decisions, including loops, conditional expressions and short-circuit operators. Parser coverage varies by language. Nested functions have separate counts.
