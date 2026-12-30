@@ -1,7 +1,7 @@
 let seeds=new Set(),currentData=null;
 function saveText(name,text){
   const a=el('a','');
-  a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+  a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.txt')?'text/plain;charset=utf-8':'text/markdown;charset=utf-8'}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function scenario(){
@@ -39,9 +39,10 @@ function studio(){
   }
   if(!facts.hubs.length)$('hubs').textContent='No internal imports found.';
   scenario();
+  showReview();
 }
 $('addSeed').onclick=()=>{seeds.add($('seed').value);scenario()};
-$('useFocus').onclick=()=>{seeds=new Set([root]);$('seed').value=root;scenario()};
+$('useFocus').onclick=()=>{seeds=new Set([root]);$('seed').value=root;scenario();showReview()};
 $('markdown').onclick=()=>saveText('change-review.md',workspace.report(data,[...seeds]));
 $('guide').onclick=()=>saveText('repository-guide.md',workspace.guide(data));
 $('print').onclick=()=>window.print();
@@ -125,3 +126,38 @@ $('taskRun').onclick=async()=>{
     if(repo===data)output.textContent='No verified model response. Review the task and evidence below.\n\n'+fallback;
   }finally{button.disabled=false}
 };
+
+function enableRefactors(){
+  for(const b of $('findings').querySelectorAll('button'))b.hidden=$('taskLabel').hidden;
+  $('modelHint').hidden=!!$('findings').querySelector('button:not([hidden])');
+}
+
+function showReview(){
+  const file=$('seed').value,review=inspectModule(data,file);
+  const list=$('findings');
+  list.replaceChildren();
+  $('reviewInfo').textContent=file+' · '+(review.findings.length||'No')+(review.findings.length===1?' review item':' review items');
+  $('reviewTests').textContent='Suggested tests · '+(review.tests.join(', ')||'Run the full suite.');
+  $('saveChecks').onclick=()=>saveText('refactoring-checklist.txt',reviewText(review));
+  for(const f of review.findings){
+    const card=el('details','');
+    card.open=!list.childElementCount;
+    card.append(el('summary',f.title+' · '+(f.location||file)),el('p',f.reason,'mono'),
+      el('div',f.plan),el('p','Verify · '+f.verify,'mint'));
+    if(f.snippet){
+      const context=el('details',''),result=el('pre','');
+      context.append(el('summary','Inspect excerpt [1]'),el('pre',f.snippet));
+      const ai=button('Suggest refactor on device',async()=>{
+        ai.disabled=true;
+        result.textContent='Reviewing excerpt…';
+        try{result.textContent=await suggestRefactor(window.LanguageModel,file,f)}
+        catch{result.textContent='Local generation failed or citations were missing. Use the checklist above.'}
+        finally{ai.disabled=false}
+      });
+      card.append(context,ai,result);
+    }
+    list.append(card);
+  }
+  enableRefactors();
+}
+$('seed').onchange=showReview;

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const src=['parsers','languages','search','analysis','github','tasks'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 let requested='';
-const {languageIndex:lang,workspace:w,githubImport:api,tasks,taskContext}=vm.runInNewContext(src+'\n({languageIndex,workspace,githubImport,tasks,taskContext})',{
+const {languageIndex:lang,workspace:w,githubImport:api,tasks,taskContext,inspectModule,reviewText,suggestRefactor}=vm.runInNewContext(src+'\n({languageIndex,workspace,githubImport,tasks,taskContext,inspectModule,reviewText,suggestRefactor})',{
   AbortSignal,fetch:async url=>{
     requested=url;
     return Response.json(url.includes('/pulls/')?[{filename:'api.js'}]:{files:[{filename:'foo.ts'}]});
@@ -70,4 +70,43 @@ test('all seven task briefs start with the selected source',()=>{
    assert.equal(r.sources[0].location,'src/core.ts');
    assert.ok(r.sources.some(s=>s.location==='tests/app.test.js'));
  }
+});
+
+test('review reports a directed cycle and tests that reach the selected file',()=>{
+ const data={imports:{a:['b'],b:['c'],c:['a'],test:['b']},tests:['test'],symbols:[]};
+ const review=inspectModule(data,'a');
+ assert.equal(review.findings.length,1);
+ assert.equal(review.findings[0].reason,'a → b → c → a');
+ assert.match(reviewText(review),/Suggested tests\n\ntest/);
+ assert.equal(inspectModule(graph,'src/core.ts').findings.length,0);
+});
+test('dependency threshold and absent test paths are independent',()=>{
+ const deps=['a','b','c','d','e','f'];
+ const data={imports:{root:deps},tests:[],symbols:[]};
+ assert.equal(inspectModule(data,'root').findings.length,2);
+ deps.pop();
+ assert.equal(inspectModule(data,'root').findings[0].title,'No test path found');
+});
+test('review bounds source excerpts to the definition and respects metadata-only exports',()=>{
+ const s={name:'f',line:2,end:41,file:'a',calls:[]};
+ const data={imports:{a:[]},tests:[],symbols:[s]};
+ assert.equal(inspectModule(data,'a').findings[0].snippet,undefined);
+ data.code=new Map([['a',['outside',...Array(40).fill('inside'),'outside'].join('\n')]]);
+ const review=inspectModule(data,'a');
+ assert.equal(review.findings[0].snippet,Array(40).fill('inside').join('\n'));
+ assert.doesNotMatch(reviewText(review),/inside/);
+ s.end--;
+ assert.equal(inspectModule(data,'a').findings.length,1);
+});
+test('local refactor requires evidence, validates references and closes sessions',async()=>{
+ let closed=0,reply='Extract helper [1]';
+ const model={create:async()=>({prompt:async text=>{
+   assert.equal(JSON.parse(text).evidence[0].snippet,'example');
+   return reply;
+ },destroy(){closed++}})};
+ await assert.rejects(suggestRefactor(model,'a',{}));
+ assert.match(await suggestRefactor(model,'a',{snippet:'example'}),/Extract helper/);
+ reply='Wrong file [2]';
+ await assert.rejects(suggestRefactor(model,'a',{snippet:'example'}));
+ assert.equal(closed,2);
 });

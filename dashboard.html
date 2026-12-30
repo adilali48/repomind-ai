@@ -150,6 +150,14 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <details><summary>Unreached modules</summary><pre id="unreached"></pre></details>
 <h2>Most imported files</h2><div id="hubs"></div>
 </div></div>
+<div class="card pad" id="reviewPanel">
+<div class="flex"><h2>Code review &amp; refactoring</h2><button id="saveChecks">Download checklist</button></div>
+<p id="reviewInfo" class="mono mint" aria-live="polite"></p>
+<p>Change the scenario file above to review it. Checks flag import cycles, definitions of 40+ lines, 6+ internal dependencies and missing test paths. These are prompts for inspection. No edits are applied.</p>
+<div id="findings"></div>
+<p id="reviewTests" class="mono"></p>
+<p id="modelHint">AI suggestions require a source excerpt and an available on-device model.</p>
+</div>
 <div class="grid">
 <div class="card pad"><h2>Interview practice</h2><p>Generate questions for the file selected above. Expand each answer to check your reasoning.</p>
 <button id="practice">Generate questions</button><div id="interview"></div></div>
@@ -406,10 +414,10 @@ function display(payload){
  $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
  $('messages').replaceChildren();
- $('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
+ $('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
-  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;}
+  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();}
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';

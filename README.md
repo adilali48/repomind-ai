@@ -14,6 +14,10 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
+**Code review & refactoring** updates when you select a scenario file in Studio. It follows import paths to show a cycle, flags definitions spanning at least 40 lines and modules with six or more internal dependencies, and checks for reachable tests. These thresholds are heuristics. Download a plain-text checklist with verification steps and suggested tests. The checklist omits source excerpts.
+
+For a large definition with available source, expand its excerpt. Compatible browsers with a ready LanguageModel can generate a refactoring example on demand using up to 1,800 characters. Check any proposed change manually. Citation checks validate reference numbers only. The dashboard never applies suggestions or runs tests.
+
 **Focused review** prepares seven kinds of evidence briefs in Studio. For pull requests here, open the **Python impact review** job summary to see affected tests and paths. Run locally with `python review.py . --base HEAD~1`.
 
 [Release scope and next milestones](docs/v3.md)
