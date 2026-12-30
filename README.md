@@ -33,6 +33,21 @@ python repomind.py . --changed repomind.py --json
 
 The JSON report includes forward imports, reverse impact paths, suggested tests and parsing warnings. Test suggestions use the filenames `test_*.py` and `*_test.py`. A warning means the graph is incomplete.
 
+## Compare two commits
+
+With Git installed and both commits available locally, try the latest commit in this repository.
+
+```bash
+python repomind.py . --base HEAD~1
+python repomind.py . --base HEAD~1 --head HEAD --json
+```
+
+Use any two commit IDs, branches or tags. The default end revision is HEAD. Both snapshots come from committed Git objects, so staged and unstaged edits are excluded. No checkout or network request is needed for a full clone.
+
+For each changed module, the report keeps separate import paths from the base and head revisions. If a module disappears, its old callers can still point to tests worth running. A rename appears as a deletion and an addition. Suggested tests include changed tests and reachable tests that still exist at the head, each listed once.
+
+Only indexed Python modules under the selected root participate. For a src layout, pass the src directory as the root. Tests outside that root are excluded. Both snapshots are held in memory, so start with a small project.
+
 ## How it works
 
 1. Index Python modules and package initializers.
@@ -40,7 +55,7 @@ The JSON report includes forward imports, reverse impact paths, suggested tests 
 3. Reverse the edges and run breadth-first search. A visited set handles cycles.
 4. Report reachable files and show why each one appears.
 
-Conditional imports may overestimate impact. Dynamic imports, runtime path changes, deleted files and dependencies outside the import root can be missed. Keep running the full test suite before merging.
+Conditional imports may overestimate impact. Dynamic imports, runtime path changes and dependencies outside the import root can be missed. Keep running the full test suite before merging.
 
 ## Verify
 
@@ -52,7 +67,8 @@ python -m unittest discover -s examples/shop -v
 ## Research roadmap
 
 - [x] **Static baseline** — explain impact for one changed Python file.
-- [ ] **Git integration** — analyze a diff across multiple files and compare the base and head graphs for deletions.
+- [x] **Git integration** — analyze a diff across multiple files and compare the base and head graphs for deletions.
+- [ ] **Interactive graph** — filter paths by changed module and revision.
 - [ ] **Dataset** — link historical changes to confirmed regression tests. Keep unknown outcomes separate from passing runs.
 - [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
 - [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.
