@@ -6,3 +6,7 @@ __pycache__/
 .coverage
 /shop.html
 /revisions.html
+
+/reproduced.jsonl
+/candidates.jsonl
+/labeled.jsonl

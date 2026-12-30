@@ -85,6 +85,7 @@ python -m unittest discover -s examples/shop -v
 - [x] **Static baseline** — explain impact for one changed Python file.
 - [x] **Git integration** — analyze a diff across multiple files and compare the base and head graphs for deletions.
 - [x] **Interactive graph** — filter paths by changed module and revision.
-- [ ] **Dataset** — link historical changes to confirmed regression tests. Keep unknown outcomes separate from passing runs.
+- [x] **Dataset pipeline** — [reproduce the five-row pilot](data/README.md) with paired historical test outcomes.
+- [ ] **Training data** — expand coverage with verified pass-to-fail examples and independent holdout commits.
 - [ ] **Experiment** — compare graph distance with a learned ranking using churn and dependency features available at review time. Split by time and measure failing-test recall at a fixed test budget on held-out commits.
 - [ ] **Review dashboard** — visualize evidence paths and report measured results alongside predictions.
