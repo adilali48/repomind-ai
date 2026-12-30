@@ -28,7 +28,7 @@ def render(bot, name, selected=None, live=False):
                    warnings=bot.warnings, symbols=symbols, live=live,
                    benchmark=json.loads((HERE / "ml/results.json").read_text()))
     template = (HERE / "dashboard.html").read_text(encoding="utf8")
-    for bundle in ("python", "parsers", "languages", "github", "analysis", "studio"):
+    for bundle in ("python", "parsers", "languages", "github", "analysis", "tasks", "studio"):
         script = (HERE / "web" / (bundle + ".js")).read_text(encoding="utf8")
         template = template.replace("/* BUNDLE_" + bundle + " */", script)
     return template.replace("DASHBOARD_PAYLOAD", json.dumps(payload).replace("<", r"\u003c"))

@@ -1,9 +1,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const src=['parsers','languages','analysis','github'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
+const src=['parsers','languages','analysis','github','tasks'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 let requested='';
-const {languageIndex:lang,workspace:w,githubImport:api}=vm.runInNewContext(src+'\n({languageIndex,workspace,githubImport})',{
+const {languageIndex:lang,workspace:w,githubImport:api,tasks,taskContext}=vm.runInNewContext(src+'\n({languageIndex,workspace,githubImport,tasks,taskContext})',{
   AbortSignal,fetch:async url=>{
     requested=url;
     return Response.json(url.includes('/pulls/')?[{filename:'api.js'}]:{files:[{filename:'foo.ts'}]});
@@ -61,4 +61,13 @@ test('PR and branch lookup use fixed GitHub paths and reject malformed input',as
  assert.equal((await api.changes('owner/repo',sha,'feature/x')).files[0].filename,'foo.ts');
  assert.match(requested,/feature%2Fx/);
  await assert.rejects(api.changes('owner/repo',sha,'../test'));
+});
+test('all seven task briefs start with the selected source',()=>{
+ assert.equal(Object.keys(tasks).length,7);
+ for(const role of Object.keys(tasks)){
+   const r=taskContext(graph,'src/core.ts',role);
+   assert.ok(r.prompt.includes(tasks[role]));
+   assert.equal(r.sources[0].location,'src/core.ts');
+   assert.ok(r.sources.some(s=>s.location==='tests/app.test.js'));
+ }
 });

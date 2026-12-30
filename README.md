@@ -12,6 +12,8 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 **Assistant** ranks identifiers, calls and graph neighbors. Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
+**Focused review** prepares seven kinds of evidence briefs in Studio. For pull requests here, open the **Python impact review** job summary to see affected tests and paths. Run locally with `python review.py . --base HEAD~1`.
+
 [Release scope and next milestones](docs/v3.md)
 
 ## Analyze a GitHub link

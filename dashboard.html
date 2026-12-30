@@ -154,6 +154,18 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <button id="practice">Generate questions</button><div id="interview"></div></div>
 <div class="card pad"><h2>Portfolio notes</h2><p>Summarize the repository and your proposed changes.</p>
 <button id="portfolio">Draft summary</button><pre id="draft"></pre></div></div>
+<div class="card pad">
+<h2>Focused review</h2>
+<p>Prepare an evidence brief for the file selected above. Imported repositories include short source excerpts. AI generation requires an available on-device model.</p>
+<div class="flex">
+<select id="role" aria-label="Review role">
+<option value="review">Code review</option><option value="testing">Test design</option>
+<option value="documentation">Documentation</option><option value="refactoring">Refactoring</option>
+<option value="architecture">Architecture</option><option value="performance">Performance</option>
+<option value="debugging">Debugging</option></select>
+<label id="taskLabel" hidden><input type="checkbox" id="taskAI"> Generate on device</label>
+<button id="taskRun">Prepare brief</button></div><pre id="taskResult"></pre>
+</div>
 <div class="card pad" id="history" hidden><h2>Compare a branch or public pull request</h2>
 <p>Load changed paths into the scenario above. Uses the current snapshot for impact. New files may be missing.</p>
 <div class="flex"><input id="revision" placeholder="#12 or branch name" aria-label="Pull request or branch"><button id="compareChanges">Review changes</button></div>
@@ -382,9 +394,10 @@ function display(payload){
  $('assistantTitle').textContent=data.live?'Local Python assistant':'Repository symbol search';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Ask about the project, a file or a symbol. Sources are ranked by keywords and import relationships.';
  $('messages').replaceChildren();
+ $('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
-  if(data===payload&&v==='available')$('aiLabel').hidden=false;
+  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;}
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';
@@ -456,6 +469,7 @@ urlBox.oninput=e=>{
  }
 };
 urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
+/* BUNDLE_tasks */
 /* BUNDLE_studio */
 display(original);
 </script>

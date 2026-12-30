@@ -105,3 +105,23 @@ $('compareChanges').onclick=async()=>{
   }catch(error){if(repo===data)node.textContent=error.message}
   finally{btn.disabled=false}
 };
+$('taskRun').onclick=async()=>{
+  const repo=data,button=$('taskRun'),output=$('taskResult');
+  const file=$('seed').value,{prompt,sources}=taskContext(repo,file,$('role').value);
+  const evidence=sources.map(({location,imports,symbols,snippet},i)=>
+    '['+(i+1)+'] '+location+'\nImports: '+(imports.join(', ')||'none indexed')+
+    '\nSymbols: '+(symbols.map(s=>s.name+' @ '+s.line).join(', ')||'none indexed')+
+    (snippet?'\n'+snippet:'')).join('\n\n');
+  button.disabled=true;
+  const fallback=prompt+'\n\n'+evidence;
+  output.textContent=fallback;
+  try{
+    if($('taskAI').checked){
+      output.textContent='Preparing local response…';
+      const result=await workspace.generate(window.LanguageModel,prompt,{sources});
+      if(repo===data)output.textContent=result.answer+'\n\n'+evidence;
+    }
+  }catch{
+    if(repo===data)output.textContent='No verified model response. Review the task and evidence below.\n\n'+fallback;
+  }finally{button.disabled=false}
+};
