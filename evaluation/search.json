@@ -1,0 +1,18 @@
+[
+ ["Where is reverse_graph defined?", "repomind.py", "reverse_graph"],
+ ["Who calls graph_scores?", "ml/benchmark.py", "graph_scores"],
+ ["How does load_evidence work?", "dataset.py", "load_evidence"],
+ ["Find the read_cycles function", "ml/benchmark.py", "read_cycles"],
+ ["How do you find a shortest path with BFS?", "repomind.py", "walk_dependents"],
+ ["How are binary objects fetched together?", "git_impact.py", "read_blobs"],
+ ["How do you avoid following symlinks?", "repomind.py", "sources"],
+ ["How do we keep commits together in a chronological split?", "dataset.py", "split"],
+ ["Where is the graph model trained?", "ml/benchmark.py", "graph_scores"],
+ ["How does the ranking budget break ties?", "ml/benchmark.py", "metrics"],
+ ["How do we reject conflicting outcomes?", "dataset.py", "load_evidence"],
+ ["Where do we calculate changed line counts?", "dataset.py", "features"],
+ ["Where are markdown review summaries produced?", "review.py", "summary"],
+ ["Where is the local chat completion posted?", "ask.py", "generate"],
+ ["How do we get the merge base?", "review.py", "review"],
+ ["How do we build examples for previously passing tests?", "ml/benchmark.py", "examples"]
+]

@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const src=['parsers','languages','analysis','github','tasks'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
+const src=['parsers','languages','search','analysis','github','tasks'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 let requested='';
 const {languageIndex:lang,workspace:w,githubImport:api,tasks,taskContext}=vm.runInNewContext(src+'\n({languageIndex,workspace,githubImport,tasks,taskContext})',{
   AbortSignal,fetch:async url=>{

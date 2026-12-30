@@ -1,7 +1,10 @@
 FROM python:3.12-slim AS build
 WORKDIR /src/repomind-ai
 COPY . .
-RUN mkdir /public && python dashboard.py . --focus repomind.py --out /public/index.html
+ARG PUBLIC_CONTEXT=0
+RUN mkdir /public && set -- && \
+    if [ "$PUBLIC_CONTEXT" = 1 ]; then set -- --include-context; fi && \
+    python dashboard.py . --focus repomind.py "$@" --out /public/index.html
 
 FROM python:3.12-slim
 WORKDIR /public

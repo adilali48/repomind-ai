@@ -43,7 +43,7 @@ flowchart TD
     G --> H[GitHub Pages]
 ```
 
-The final container serves a single generated page on port 8080 as an unprivileged user. GitHub Pages hosts the HTML artifact only. Neither exposes the Python assistant endpoint. Static reports include repository paths, symbols, call expressions and any parser warnings. Review these before publishing a report from another codebase.
+The final container serves a single generated page on port 8080 as an unprivileged user. GitHub Pages hosts the HTML artifact only. Neither exposes the Python assistant endpoint. The public build enables source excerpts for the public RepoMind code. Default local reports omit source bodies. Static reports include repository paths, symbols, call expressions and any parser warnings. Review these before publishing a report from another codebase.
 
 The local application builds its index at startup and listens on 127.0.0.1. Restart it to rescan. Its optional model client sends evidence to a user-selected service on the same host. Review that service's logging and forwarding settings first.
 

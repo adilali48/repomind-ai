@@ -130,7 +130,8 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 </section>
 <section id="report" hidden><div class="card pad"><h2>Recommended tests</h2><div id="suggestions"></div></div>
 <div class="card pad"><h2>Shortest impact paths</h2><p>Arrows point to modules that import the preceding module.</p><div id="paths"></div></div></section>
-<section id="assistant" hidden><div class="card"><div class="top"><h2 id="assistantTitle"></h2><p id="help"></p><label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label></div><div id="messages" aria-live="polite"></div>
+<section id="assistant" hidden><div class="card"><div class="top"><div class="row"><h2 id="assistantTitle"></h2><select id="strategy" aria-label="Retrieval method">
+<option value="hybrid">Hybrid search</option><option value="lexical">Keyword search</option></select></div><p id="help"></p><label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label></div><div id="messages" aria-live="polite"></div>
 <div id="prompts" class="flex pad"></div>
 <form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
 <section id="studio" hidden>
@@ -182,6 +183,7 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <script>/* BUNDLE_parsers */</script>
 <script>/* BUNDLE_languages */</script>
 <script>/* BUNDLE_github */</script>
+<script>/* BUNDLE_search */</script>
 <script>/* BUNDLE_analysis */</script>
 <script id="payload" type="application/json">DASHBOARD_PAYLOAD</script>
 <script>
@@ -320,7 +322,7 @@ async function ask(q){
    if(!response.ok)throw Error();
    r=await response.json();
   }else{
-   r=workspace.answer(data,q,root);
+   r=workspace.answer(data,q,root,$("strategy").value);
    if($('ai').checked){
     try{r=await workspace.generate(window.LanguageModel,q,r)}
     catch{r.warnings=['AI unavailable or references invalid. Showing indexed evidence.']}
@@ -331,7 +333,16 @@ async function ask(q){
   for(const [i,s] of (r.sources||[]).entries()){
    const ref='['+(i+1)+'] '+s.symbol+' · '+s.location;
    if(s.snippet){
-    const details=el('details','');details.append(el('summary',ref),el('pre',s.snippet+(s.truncated?'…':'')));box.append(details);
+    const details=el('details','');
+    details.append(el('summary',ref));
+    if(s.why)details.append(el('small',s.why));
+    details.append(el('pre',s.snippet+(s.truncated?'…':'')));
+    if(data.sha&&s.file){
+     const link=el('a','Open source on GitHub ↗','mint');
+     link.href='https://github.com/'+data.name+'/blob/'+data.sha+'/'+s.file.split('/').map(encodeURIComponent).join('/')+'#L'+s.line+'-L'+s.end;
+     link.target='_blank';link.rel='noopener noreferrer';details.append(link);
+    }
+    box.append(details);
    }else box.append(el('div',ref,'mono blue'));
   }
   for(const warning of r.warnings||[])box.append(el('p',warning));
@@ -368,7 +379,7 @@ function page(id){
  if(id==='assistant'){
   $('prompts').replaceChildren();
   const item=data.symbols.find(b=>b.file===root&&!b.name.startsWith('_'))||data.symbols[0];
-  const prompts=['What depends on '+root+'?'];if(!data.live)prompts.push('Explain this project');
+  const prompts=['What depends on '+root+'?'];if(!data.live)prompts.push('Explain this project');if(!data.live&&data.imports['repomind.py'])prompts.push('How are shortest paths found with BFS?');
   if(item)prompts.push('Who calls '+item.name.split('.').pop()+'?');
   for(const q of prompts)$('prompts').append(button(q,()=>ask(q)));
  }
@@ -391,8 +402,9 @@ function display(payload){
  for(const btn of document.querySelectorAll('[data-filter]'))btn.classList.toggle('active',btn.dataset.filter==='all');
  $('mode').textContent=data.sha?'GitHub · '+data.sha.slice(0,7):data.live?'Local server':'Demo snapshot';
  $('warning').textContent=data.warnings.join('\n');
- $('assistantTitle').textContent=data.live?'Local Python assistant':'Repository symbol search';
- $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Ask about the project, a file or a symbol. Sources are ranked by keywords and import relationships.';
+ $('strategy').hidden=data.live;
+ $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
+ $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
  $('messages').replaceChildren();
  $('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
@@ -401,6 +413,7 @@ function display(payload){
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';
+ $('question').value='';
  message('Choose a question below or enter a symbol from '+data.name+'.');
  setRoot(data.selected);chart();page('overview');
 }

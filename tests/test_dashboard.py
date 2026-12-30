@@ -32,3 +32,12 @@ class DashboardTests(unittest.TestCase):
         with TemporaryDirectory() as root:
             with self.assertRaises(ValueError):
                 render(Assistant(root), "empty")
+
+    def test_source_export_requires_explicit_option(self):
+        self.assertNotIn("return unit_cents * quantity", render(self.bot, "shop"))
+        self.assertIn("return unit_cents * quantity", render(self.bot, "shop", include_context=True))
+
+    def test_source_cannot_close_script(self):
+        self.bot.items[0].body = "print('</script><script>alert(55)</script>')"
+        page = render(self.bot, "shop", include_context=True)
+        self.assertNotIn("</script><script>alert(55)", page)

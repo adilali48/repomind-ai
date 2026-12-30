@@ -24,34 +24,7 @@ const workspace = (() => {
         (hubs.length?hubs[0][0]+' has the most direct importers ('+hubs[0][1]+').':'No internal imports were resolved.')};
   }
 
-  const words=s=>s.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().match(/[a-z0-9]+/g)||[];
-  const ignored=new Set(words('what how are were which who how can code show tell find me in the a it do does where is function method defined used uses work ka ke ki hai mein karta kya kahan kaise hota se ko'));
-  function retrieve(data,q){
-    const terms=[...new Set(words(q).filter(w=>!ignored.has(w)&&w.length>1))];
-    const ids=q.toLowerCase().match(/[\w$.]+/g)||[];
-    const rows=data.symbols.map(s=>{
-      const id=s.name.split('.').pop().toLowerCase();
-      const def=words(s.name),body=words(s.file+' '+s.calls.join(' '));
-      const score=(ids.includes(id)||ids.includes(s.name.toLowerCase())?1000:0)+
-        terms.reduce((n,t)=>n+(def.includes(t)?8:body.includes(t)?2:0),0);
-      return {s,score};
-    }).filter(r=>r.score).sort((a,b)=>b.score-a.score);
-    if(!rows.length)return {answer:'No matching symbol. Try a file path, a symbol or “Explain this project”.'};
-    const best=rows[0].s,id=best.name.split('.').pop();
-    const callers=data.symbols.filter(s=>s!==best&&s.calls.includes(id)&&
-      (s.file===best.file||data.imports[s.file].includes(best.file)));
-    const refs=[...new Set([best,...callers,...rows.map(r=>r.s)])].slice(0,5);
-    return {answer:best.name+' · '+best.file+':'+best.line+'–'+best.end+
-      (best.calls.length?'\nCalls in this block: '+best.calls.slice(0,10).join(', '):'')+
-      (callers.length?'\nPossible callers: '+callers.slice(0,8).map(s=>s.name).join(', '):''),
-      sources:refs.map(s=>{
-        const text=data.code?.get(s.file);
-        const snippet=text?.split('\n',s.line+12).slice(s.line-1,Math.min(s.end,s.line+11)).join('\n').slice(0,1000);
-        return {symbol:s.name,location:s.file+':'+s.line+'–'+s.end,snippet};
-      })};
-  }
-
-  function answer(data,q,root){
+  function answer(data,q,root,mode="hybrid"){
     const facts=profile(data);
     const file=facts.files.find(p=>q.split(/[^\w./-]+/).map(v=>v.replace(/\.$/,'')).includes(p));
     if(file||/\b(impact|affected|depends|what if|which tests)\b/i.test(q)){
@@ -59,11 +32,11 @@ const workspace = (() => {
       return {answer:name+' · '+sim.affected.length+' potential dependents.\nSuggested tests: '+
         (sim.tests.join(', ')||'none found')+'\n'+[...sim.paths.values()].slice(1,12).map(p=>p.join(' → ')).join('\n')};
     }
-    if(/\b(overview|architecture|project|repository|onboarding|repo)\b/i.test(q)){
+    if(/\b(overview|architecture|project|repository|onboarding|repo)\b/i.test(q)&&!/[_.]/.test(q)){
       return {answer:facts.intro+'\nStart with: '+(facts.hubs.slice(0,3).map(([p])=>p).join(', ')||root)+
         '\nThen inspect: '+(data.tests.slice(0,3).join(', ')||'no test files identified')};
     }
-    return retrieve(data,q);
+    return hybridSearch.answer(data,q,mode);
   }
 
   async function generate(model,q,result){

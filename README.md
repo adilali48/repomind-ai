@@ -10,7 +10,9 @@ Open **Studio** to combine proposed edits, inspect the shortest paths to tests, 
 
 After importing a public repo, use **Studio → Compare** to enter a PR number such as `#12` or a branch name. Changed paths are projected onto the loaded revision. Check the unmatched files before acting. PR review uses the first 100 changed files and branch comparison uses up to 300. This review is read-only. **Load recent commits** shows up to 20 commit messages and the largest author share in that window.
 
-**Assistant** ranks identifiers, calls and graph neighbors. Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
+**Assistant** offers hybrid and keyword retrieval. Try “How are shortest paths found with BFS?” and expand the first reference to inspect the source. Hybrid search combines weighted terms, latent similarity and import relationships. Both modes placed the expected function first on 14 of 16 development questions. [Evaluation and limitations](evaluation/README.md).
+
+Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
 
 **Focused review** prepares seven kinds of evidence briefs in Studio. For pull requests here, open the **Python impact review** job summary to see affected tests and paths. Run locally with `python review.py . --base HEAD~1`.
 
@@ -56,13 +58,13 @@ Open [the local dashboard](http://127.0.0.1:8765/) in a browser. Pick a module t
 
 - **Assistant** uses the Python code assistant in server mode. Try "Who calls reverse_graph?" and expand a reference to see source. Pass `--model MODEL_NAME` only with a trusted local chat service.
 - **Benchmark** compares the saved ABB experiment independently of the selected module.
-- **Offline** mode supports the map, filters, JSON export, benchmark and exact file or symbol lookup. Generate a new file with the command below.
+- **Offline** mode supports the map, filters, JSON export, benchmark and browser search. Generate a new file with the command below.
 
 ```bash
 python dashboard.py . --out dashboard-demo.html
 ```
 
-Use a single Python import root. For the checkout example, run `python dashboard.py examples/shop --focus pricing.py`. The local server binds to 127.0.0.1 and can return source snippets. Keep it local. The HTML export includes filenames, symbol names, call expressions and parser warnings. Inspect it before sharing.
+Use a single Python import root. For the checkout example, run `python dashboard.py examples/shop --focus pricing.py`. The local server binds to 127.0.0.1 and can return source snippets. Keep it local. The HTML export includes filenames, symbol names, call expressions and parser warnings. Inspect it before sharing. To index source excerpts, add `--include-context` only for publishable code. That option embeds code directly in the HTML. The public RepoMind demo enables it for this repository. Ordinary local and Docker builds omit source bodies by default.
 
 ## Run the public demo in Docker
 

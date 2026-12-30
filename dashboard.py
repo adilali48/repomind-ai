@@ -11,7 +11,7 @@ from repomind import is_test
 HERE = Path(__file__).resolve().parent
 
 
-def render(bot, name, selected=None, live=False):
+def render(bot, name, selected=None, live=False, include_context=False):
     if not bot.graph:
         raise ValueError("No indexed Python modules in this directory")
     if selected is not None and selected not in bot.graph:
@@ -22,13 +22,16 @@ def render(bot, name, selected=None, live=False):
             counts[p] += 1
     symbols = [dict(name=b.name, file=b.path, line=b.start, end=b.end,
                     calls=b.calls[:20]) for b in bot.items]
+    if include_context:
+        for symbol, block in zip(symbols, bot.items):
+            symbol["context"] = block.body[:3000]
     payload = dict(name=name, selected=selected or max(counts, key=counts.get),
                    imports={k: sorted(v) for k, v in bot.graph.items()},
                    tests=sorted(p for p in bot.graph if is_test(p)),
                    warnings=bot.warnings, symbols=symbols, live=live,
                    benchmark=json.loads((HERE / "ml/results.json").read_text()))
     template = (HERE / "dashboard.html").read_text(encoding="utf8")
-    for bundle in ("python", "parsers", "languages", "github", "analysis", "tasks", "studio"):
+    for bundle in ("python", "parsers", "languages", "github", "search", "analysis", "tasks", "studio"):
         script = (HERE / "web" / (bundle + ".js")).read_text(encoding="utf8")
         template = template.replace("/* BUNDLE_" + bundle + " */", script)
     return template.replace("DASHBOARD_PAYLOAD", json.dumps(payload).replace("<", r"\u003c"))
@@ -78,11 +81,13 @@ def main():
     parser.add_argument("--out", type=Path, help="Write a new offline HTML file instead of serving")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--model", help="Use the optional local chat server in live mode")
+    parser.add_argument("--include-context", action="store_true",
+                        help="Include source excerpts in the report. Use only for publishable code.")
     args = parser.parse_args()
     try:
         root = args.root.resolve()
         bot = Assistant(root)
-        page = render(bot, root.name, args.focus, not args.out)
+        page = render(bot, root.name, args.focus, not args.out, args.include_context)
         if args.out:
             if args.out.suffix.lower() != ".html" or args.model:
                 parser.error("Use a new .html file without --model")
