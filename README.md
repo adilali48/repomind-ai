@@ -6,7 +6,7 @@
 
 ## V2 · Analyze a GitHub link
 
-Paste a public repository URL into the [dashboard](https://adilali48.github.io/repomind-ai/). Try `https://github.com/adilali48/repomind-ai`. Pasting starts analysis automatically. If typing, press Enter or choose **Analyze**.
+Paste a public repository URL into the [dashboard](https://adilali48.github.io/repomind-ai/). Try `https://github.com/adilali48/repomind-ai`. Pasting starts analysis automatically. Typing a valid URL also starts analysis after a short pause. Press Enter or choose **Analyze** for an immediate start.
 
 The browser contacts GitHub directly without credentials, reads the default branch at a single commit, and parses Python files locally with the bundled [Lezer Python grammar](https://github.com/lezer-parser/python). It never runs repository code. **Reset demo** restores the original snapshot. Imported repositories use symbol lookup, including when the local Python server is running.
 

@@ -410,8 +410,13 @@ urlBox.oninput=e=>{
  if(!urlBox.value.trim()){status('Paste a public repository link to start.');return}
  status('Waiting for a complete repository link…');
  const pasted=e.inputType==='insertFromPaste'||(e.data||'').length>1;
- if(pasted)timer=setTimeout(analyzeRepo,250);
- else status('Press Enter or Analyze when ready.');
+ try{
+  githubImport.repository(urlBox.value);
+  status('Starting analysis…');
+  timer=setTimeout(analyzeRepo,pasted?250:850);
+ }catch(error){
+  if(pasted)status(error.message,true);
+ }
 };
 urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 display(original);
