@@ -1,0 +1,82 @@
+{
+  "pandas-dev/pandas": {
+    "start": "1d66fbc43ad17ac08e46c443f4ce8abb552bf0e7",
+    "end": "359127de8d6d03cc9113efa5d305a09d467d7831",
+    "train_commits": 70,
+    "test_commits": 30,
+    "train_rows": 18676,
+    "train_positives": 53,
+    "test_rows": 11221,
+    "test_positives": 24,
+    "metrics": {
+      "Recency": {
+        "caught": 9,
+        "selected": 2257,
+        "recall": 0.375,
+        "precision": 0.003987594151528578,
+        "average_precision": 0.0038078036621086715
+      },
+      "Logistic regression": {
+        "caught": 11,
+        "selected": 2257,
+        "recall": 0.4583333333333333,
+        "precision": 0.004873726185201595,
+        "average_precision": 0.003476226098322661
+      },
+      "Random forest": {
+        "caught": 14,
+        "selected": 2257,
+        "recall": 0.5833333333333334,
+        "precision": 0.006202924235711121,
+        "average_precision": 0.006696094612222385
+      },
+      "XGBoost": {
+        "caught": 14,
+        "selected": 2257,
+        "recall": 0.5833333333333334,
+        "precision": 0.006202924235711121,
+        "average_precision": 0.016204109376853557
+      }
+    }
+  },
+  "scikit-learn/scikit-learn": {
+    "start": "da25a7e6b61a70b0dea724006bdcf52bdcc6ba10",
+    "end": "5339bb0965fddbb2d876ac25fd2688ac923c0417",
+    "train_commits": 70,
+    "test_commits": 30,
+    "train_rows": 3619,
+    "train_positives": 9,
+    "test_rows": 3348,
+    "test_positives": 21,
+    "metrics": {
+      "Recency": {
+        "caught": 2,
+        "selected": 682,
+        "recall": 0.09523809523809523,
+        "precision": 0.002932551319648094,
+        "average_precision": 0.005764791590564664
+      },
+      "Logistic regression": {
+        "caught": 2,
+        "selected": 682,
+        "recall": 0.09523809523809523,
+        "precision": 0.002932551319648094,
+        "average_precision": 0.007168319274972586
+      },
+      "Random forest": {
+        "caught": 3,
+        "selected": 682,
+        "recall": 0.14285714285714285,
+        "precision": 0.004398826979472141,
+        "average_precision": 0.006546533010229552
+      },
+      "XGBoost": {
+        "caught": 2,
+        "selected": 682,
+        "recall": 0.09523809523809523,
+        "precision": 0.002932551319648094,
+        "average_precision": 0.006421627396334991
+      }
+    }
+  }
+}

@@ -10,9 +10,13 @@ Open **Studio** to combine proposed edits, inspect the shortest paths to tests, 
 
 After importing a public repo, use **Studio → Compare** to enter a PR number such as `#12` or a branch name. Changed paths are projected onto the loaded revision. Check the unmatched files before acting. PR review uses the first 100 changed files and branch comparison uses up to 300. This review is read-only. **Load recent commits** shows up to 20 commit messages and the largest author share in that window.
 
-**Assistant** offers hybrid and keyword retrieval. Try “How are shortest paths found with BFS?” and expand the first reference to inspect the source. Hybrid search combines weighted terms, latent similarity and import relationships. Both modes placed the expected function first on 14 of 16 development questions. [Evaluation and limitations](evaluation/README.md).
+**Assistant** offers hybrid and keyword retrieval. Try “How are shortest paths found with BFS?” and expand the first reference to inspect the source. Hybrid search combines weighted terms, latent similarity and import relationships. Both modes placed the expected function first on 13 of 16 development questions. [Evaluation and limitations](evaluation/README.md).
 
 Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
+
+## File risk benchmark
+
+In **Benchmark**, compare Logistic Regression, Random Forest and XGBoost against recency on 200 real commits from pandas and scikit-learn. Switch repositories and metrics or download the results. Random Forest caught 14 of 24 eligible fix-labeled file touches on pandas and 3 of 21 on scikit-learn. Precision stayed below 1% for all methods. [Data, limitations and reproduction](ml/file_risk.md).
 
 ## File risk ranking
 

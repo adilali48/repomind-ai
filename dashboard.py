@@ -30,6 +30,7 @@ def render(bot, name, selected=None, live=False, include_context=False, demo=Fal
                    imports={k: sorted(v) for k, v in bot.graph.items()},
                    tests=sorted(p for p in bot.graph if is_test(p)),
                    warnings=bot.warnings, symbols=symbols, live=live,
+                   fileResults=json.loads((HERE / "ml/file_results.json").read_text()),
                    benchmark=json.loads((HERE / "ml/results.json").read_text()))
     if demo:
         payload["replay"] = json.loads((HERE / "web/history.json").read_text(encoding="utf8"))

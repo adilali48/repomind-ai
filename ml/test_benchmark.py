@@ -51,3 +51,50 @@ class BenchmarkTests(unittest.TestCase):
     def test_rejects_single_class(self):
         with self.assertRaises(ValueError):
             run({i: {"a": 0} for i in range(20)})
+
+
+class FileRiskTests(unittest.TestCase):
+    def test_targets_and_ties_use_only_the_past(self):
+        from ml.file_risk import batches
+        commits = [
+            dict(time=1, files=["a"], fix=False),
+            dict(time=2, files=["a", "b"], fix=True),
+            dict(time=2, files=["c"], fix=False),
+            dict(time=3, files=[], fix=False),
+        ]
+        groups = list(batches(commits))
+        self.assertEqual(groups[0], [])
+        self.assertEqual(groups[1][0][1], groups[2][0][1])
+        self.assertEqual(groups[1][0][-1], 1)
+        self.assertEqual(groups[2][0][-1], 0)
+        self.assertEqual(len(groups[2]), 1)
+        self.assertEqual(len(groups[3]), 3)
+        self.assertEqual(groups[3][0][1][3], .5)
+
+    def test_equal_budget_and_stable_ties(self):
+        from ml.file_risk import evaluate
+        m = evaluate(np.array([1, 0, 0, 1]), np.ones(4), [range(2), range(2)])
+        self.assertEqual((m["selected"], m["caught"]), (2, 1))
+        self.assertEqual(m["recall"], .5)
+
+    def test_rejects_out_of_order_or_repeated_commits(self):
+        from ml.file_risk import benchmark
+        first = dict(sha="a", time=1)
+        second = dict(sha="b", time=2)
+        for rows in [[first, first], [second, first]]:
+            with self.assertRaises(ValueError):
+                benchmark(rows)
+
+    def test_real_data_replay(self):
+        from ml.file_risk import HERE, run as replay
+        expected = json.loads((HERE / "file_results.json").read_text())
+        results = replay()
+        self.assertEqual(set(results), {"pandas-dev/pandas", "scikit-learn/scikit-learn"})
+        for name, r in results.items():
+            self.assertEqual(r["test_positives"], expected[name]["test_positives"])
+            self.assertEqual((r["train_commits"], r["test_commits"]), (70, 30))
+            self.assertEqual(len(r["metrics"]), 4)
+            self.assertEqual(len({m["selected"] for m in r["metrics"].values()}), 1)
+            for algorithm, m in r["metrics"].items():
+                self.assertTrue(0 <= m["average_precision"] <= 1)
+                self.assertEqual(m["recall"], m["caught"] / r["test_positives"])

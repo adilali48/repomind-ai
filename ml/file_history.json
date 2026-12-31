@@ -1,0 +1,2043 @@
+{
+  "pandas-dev/pandas": [
+    {
+      "sha": "1d66fbc43ad17ac08e46c443f4ce8abb552bf0e7",
+      "time": "2026-12-13T18:06:33Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "b87a4d58b174fca016311ffaded6e0428a1c8527",
+      "time": "2026-12-13T18:30:02Z",
+      "fix": false,
+      "files": [
+        "pandas/core/series.py",
+        "pandas/tests/arithmetic/test_numeric.py",
+        "pandas/tests/extension/base/ops.py",
+        "pandas/tests/extension/test_masked.py",
+        "pandas/tests/extension/test_numpy.py",
+        "pandas/tests/series/methods/test_combine.py"
+      ]
+    },
+    {
+      "sha": "22ff13eded5624aa8592b72b16c42be273a3fb93",
+      "time": "2026-12-13T20:33:23Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "f04a032f62cbbabfa30b0d9d9dc181b7fd8c469d",
+      "time": "2026-12-14T16:58:17Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "bf6fba2761eed51ec5aeac368c95b787b3962890",
+      "time": "2026-12-14T17:05:58Z",
+      "fix": false,
+      "files": [
+        "pandas/core/series.py"
+      ]
+    },
+    {
+      "sha": "ff15da46f9a53438d22011abf12ced1e0f808338",
+      "time": "2026-12-14T17:07:29Z",
+      "fix": false,
+      "files": [
+        "pandas/core/strings/accessor.py",
+        "pandas/plotting/_core.py"
+      ]
+    },
+    {
+      "sha": "c025f65a99fd410460f946079b0f457f84c793ed",
+      "time": "2026-12-14T18:54:44Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "eeff6af9ae4495bab4036a7fb2966ea8205fd270",
+      "time": "2026-12-14T19:53:14Z",
+      "fix": false,
+      "files": [
+        "pandas/_testing/__init__.py",
+        "pandas/_testing/contexts.py",
+        "pandas/conftest.py",
+        "pandas/core/algorithms.py",
+        "pandas/core/arrays/datetimes.py",
+        "pandas/core/dtypes/common.py",
+        "pandas/core/frame.py",
+        "pandas/core/indexes/datetimes.py",
+        "pandas/core/series.py",
+        "pandas/io/json/_table_schema.py",
+        "pandas/tests/apply/test_frame_apply.py",
+        "pandas/tests/apply/test_series_apply.py",
+        "pandas/tests/arithmetic/test_datetime64.py",
+        "pandas/tests/arithmetic/test_interval.py",
+        "pandas/tests/arithmetic/test_object.py",
+        "pandas/tests/arithmetic/test_timedelta64.py",
+        "pandas/tests/arrays/arrow/test_concat.py",
+        "pandas/tests/arrays/arrow/test_datetimelike.py",
+        "pandas/tests/arrays/arrow/test_indexing.py",
+        "pandas/tests/arrays/categorical/test_astype.py",
+        "pandas/tests/arrays/categorical/test_constructors.py",
+        "pandas/tests/arrays/categorical/test_repr.py",
+        "pandas/tests/arrays/datetimes/test_constructors.py",
+        "pandas/tests/arrays/datetimes/test_reductions.py",
+        "pandas/tests/arrays/interval/test_interval.py",
+        "pandas/tests/arrays/sparse/test_array.py",
+        "pandas/tests/arrays/sparse/test_astype.py",
+        "pandas/tests/arrays/sparse/test_constructors.py",
+        "pandas/tests/arrays/test_datetimelike.py",
+        "pandas/tests/arrays/test_datetimes.py",
+        "pandas/tests/base/test_conversion.py",
+        "pandas/tests/copy_view/index/test_datetimeindex.py",
+        "pandas/tests/copy_view/test_astype.py",
+        "pandas/tests/copy_view/test_copy_deprecation.py",
+        "pandas/tests/copy_view/test_methods.py",
+        "pandas/tests/dtypes/cast/test_find_common_type.py",
+        "pandas/tests/dtypes/cast/test_infer_dtype.py",
+        "pandas/tests/dtypes/test_common.py",
+        "pandas/tests/dtypes/test_dtypes.py",
+        "pandas/tests/dtypes/test_inference.py",
+        "pandas/tests/dtypes/test_missing.py",
+        "pandas/tests/extension/test_datetime.py",
+        "pandas/tests/frame/conftest.py",
+        "pandas/tests/frame/indexing/test_setitem.py",
+        "pandas/tests/frame/methods/test_align.py",
+        "pandas/tests/frame/methods/test_asfreq.py",
+        "pandas/tests/frame/methods/test_astype.py",
+        "pandas/tests/frame/methods/test_at_time.py",
+        "pandas/tests/frame/methods/test_between_time.py",
+        "pandas/tests/frame/methods/test_combine.py",
+        "pandas/tests/frame/methods/test_combine_first.py",
+        "pandas/tests/frame/methods/test_describe.py",
+        "pandas/tests/frame/methods/test_dtypes.py",
+        "pandas/tests/frame/methods/test_fillna.py",
+        "pandas/tests/frame/methods/test_interpolate.py",
+        "pandas/tests/frame/methods/test_join.py",
+        "pandas/tests/frame/methods/test_map.py",
+        "pandas/tests/frame/methods/test_nlargest.py",
+        "pandas/tests/frame/methods/test_quantile.py",
+        "pandas/tests/frame/methods/test_reindex.py",
+        "pandas/tests/frame/methods/test_replace.py",
+        "pandas/tests/frame/methods/test_reset_index.py",
+        "pandas/tests/frame/methods/test_select_dtypes.py",
+        "pandas/tests/frame/methods/test_set_index.py",
+        "pandas/tests/frame/methods/test_shift.py",
+        "pandas/tests/frame/methods/test_to_records.py",
+        "pandas/tests/frame/methods/test_transpose.py",
+        "pandas/tests/frame/methods/test_tz_convert.py",
+        "pandas/tests/frame/methods/test_tz_localize.py",
+        "pandas/tests/frame/methods/test_values.py",
+        "pandas/tests/frame/test_arithmetic.py",
+        "pandas/tests/frame/test_arrow_interface.py",
+        "pandas/tests/frame/test_block_internals.py",
+        "pandas/tests/frame/test_constructors.py",
+        "pandas/tests/frame/test_query_eval.py",
+        "pandas/tests/frame/test_reductions.py",
+        "pandas/tests/frame/test_repr.py",
+        "pandas/tests/frame/test_ufunc.py",
+        "pandas/tests/generic/test_to_xarray.py",
+        "pandas/tests/groupby/aggregate/test_other.py",
+        "pandas/tests/groupby/methods/test_nth.py",
+        "pandas/tests/groupby/methods/test_quantile.py",
+        "pandas/tests/groupby/methods/test_rank.py",
+        "pandas/tests/groupby/test_groupby.py",
+        "pandas/tests/groupby/test_numeric_only.py",
+        "pandas/tests/groupby/test_reductions.py",
+        "pandas/tests/groupby/test_timegrouper.py",
+        "pandas/tests/groupby/transform/test_transform.py",
+        "pandas/tests/indexes/datetimelike_/test_equals.py",
+        "pandas/tests/indexes/datetimes/methods/test_astype.py",
+        "pandas/tests/indexes/datetimes/methods/test_delete.py",
+        "pandas/tests/indexes/datetimes/methods/test_factorize.py",
+        "pandas/tests/indexes/datetimes/methods/test_fillna.py",
+        "pandas/tests/indexes/datetimes/methods/test_insert.py",
+        "pandas/tests/indexes/datetimes/methods/test_normalize.py",
+        "pandas/tests/indexes/datetimes/methods/test_round.py",
+        "pandas/tests/indexes/datetimes/methods/test_shift.py",
+        "pandas/tests/indexes/datetimes/methods/test_to_julian_date.py",
+        "pandas/tests/indexes/datetimes/methods/test_to_period.py",
+        "pandas/tests/indexes/datetimes/methods/test_to_series.py",
+        "pandas/tests/indexes/datetimes/methods/test_tz_convert.py",
+        "pandas/tests/indexes/datetimes/methods/test_tz_localize.py",
+        "pandas/tests/indexes/datetimes/methods/test_unique.py",
+        "pandas/tests/indexes/datetimes/test_arithmetic.py",
+        "pandas/tests/indexes/datetimes/test_constructors.py",
+        "pandas/tests/indexes/datetimes/test_date_range.py",
+        "pandas/tests/indexes/datetimes/test_datetime.py",
+        "pandas/tests/indexes/datetimes/test_formats.py",
+        "pandas/tests/indexes/datetimes/test_freq_attr.py",
+        "pandas/tests/indexes/datetimes/test_indexing.py",
+        "pandas/tests/indexes/datetimes/test_iter.py",
+        "pandas/tests/indexes/datetimes/test_join.py",
+        "pandas/tests/indexes/datetimes/test_partial_slicing.py",
+        "pandas/tests/indexes/datetimes/test_pickle.py",
+        "pandas/tests/indexes/datetimes/test_reindex.py",
+        "pandas/tests/indexes/datetimes/test_scalar_compat.py",
+        "pandas/tests/indexes/datetimes/test_setops.py",
+        "pandas/tests/indexes/datetimes/test_timezones.py",
+        "pandas/tests/indexes/interval/test_astype.py",
+        "pandas/tests/indexes/interval/test_constructors.py",
+        "pandas/tests/indexes/interval/test_indexing.py",
+        "pandas/tests/indexes/interval/test_interval.py",
+        "pandas/tests/indexes/interval/test_interval_range.py",
+        "pandas/tests/indexes/multi/test_analytics.py",
+        "pandas/tests/indexes/multi/test_constructors.py",
+        "pandas/tests/indexes/multi/test_conversion.py",
+        "pandas/tests/indexes/multi/test_integrity.py",
+        "pandas/tests/indexes/multi/test_reindex.py",
+        "pandas/tests/indexes/period/methods/test_astype.py",
+        "pandas/tests/indexes/test_base.py",
+        "pandas/tests/indexes/test_index_new.py",
+        "pandas/tests/indexing/multiindex/test_loc.py",
+        "pandas/tests/indexing/test_coercion.py",
+        "pandas/tests/indexing/test_datetime.py",
+        "pandas/tests/indexing/test_loc.py",
+        "pandas/tests/interchange/test_impl.py",
+        "pandas/tests/internals/test_internals.py",
+        "pandas/tests/io/formats/test_format.py",
+        "pandas/tests/io/formats/test_to_string.py",
+        "pandas/tests/io/json/test_json_table_schema.py",
+        "pandas/tests/io/json/test_pandas.py",
+        "pandas/tests/io/parser/dtypes/test_dtypes_basic.py",
+        "pandas/tests/io/pytables/test_select.py",
+        "pandas/tests/io/pytables/test_store.py",
+        "pandas/tests/io/pytables/test_timezones.py",
+        "pandas/tests/io/test_feather.py",
+        "pandas/tests/io/test_orc.py",
+        "pandas/tests/io/test_parquet.py",
+        "pandas/tests/io/test_pickle.py",
+        "pandas/tests/io/test_sql.py",
+        "pandas/tests/io/test_util.py",
+        "pandas/tests/plotting/frame/test_frame.py",
+        "pandas/tests/plotting/frame/test_frame_subplots.py",
+        "pandas/tests/plotting/test_converter.py",
+        "pandas/tests/plotting/test_datetimelike.py",
+        "pandas/tests/plotting/test_hist_method.py",
+        "pandas/tests/plotting/test_misc.py",
+        "pandas/tests/reductions/test_reductions.py",
+        "pandas/tests/resample/test_datetime_index.py",
+        "pandas/tests/resample/test_period_index.py",
+        "pandas/tests/reshape/concat/test_append.py",
+        "pandas/tests/reshape/concat/test_append_common.py",
+        "pandas/tests/reshape/concat/test_categorical.py",
+        "pandas/tests/reshape/concat/test_datetimes.py",
+        "pandas/tests/reshape/merge/test_merge.py",
+        "pandas/tests/reshape/merge/test_merge_antijoin.py",
+        "pandas/tests/reshape/merge/test_multi.py",
+        "pandas/tests/reshape/test_cut.py",
+        "pandas/tests/reshape/test_melt.py",
+        "pandas/tests/reshape/test_pivot.py",
+        "pandas/tests/reshape/test_qcut.py",
+        "pandas/tests/reshape/test_union_categoricals.py",
+        "pandas/tests/scalar/interval/test_constructors.py",
+        "pandas/tests/scalar/interval/test_interval.py",
+        "pandas/tests/scalar/period/test_period.py",
+        "pandas/tests/scalar/test_nat.py",
+        "pandas/tests/scalar/timestamp/methods/test_replace.py",
+        "pandas/tests/scalar/timestamp/methods/test_round.py",
+        "pandas/tests/scalar/timestamp/methods/test_timestamp_method.py",
+        "pandas/tests/scalar/timestamp/methods/test_to_julian_date.py",
+        "pandas/tests/scalar/timestamp/methods/test_to_pydatetime.py",
+        "pandas/tests/scalar/timestamp/methods/test_tz_convert.py",
+        "pandas/tests/scalar/timestamp/methods/test_tz_localize.py",
+        "pandas/tests/scalar/timestamp/test_arithmetic.py",
+        "pandas/tests/scalar/timestamp/test_comparisons.py",
+        "pandas/tests/scalar/timestamp/test_constructors.py",
+        "pandas/tests/scalar/timestamp/test_formats.py",
+        "pandas/tests/scalar/timestamp/test_timestamp.py",
+        "pandas/tests/series/accessors/test_dt_accessor.py",
+        "pandas/tests/series/indexing/test_datetime.py",
+        "pandas/tests/series/indexing/test_delitem.py",
+        "pandas/tests/series/indexing/test_get.py",
+        "pandas/tests/series/indexing/test_getitem.py",
+        "pandas/tests/series/indexing/test_indexing.py",
+        "pandas/tests/series/indexing/test_setitem.py",
+        "pandas/tests/series/methods/test_align.py",
+        "pandas/tests/series/methods/test_astype.py",
+        "pandas/tests/series/methods/test_clip.py",
+        "pandas/tests/series/methods/test_convert_dtypes.py",
+        "pandas/tests/series/methods/test_diff.py",
+        "pandas/tests/series/methods/test_drop.py",
+        "pandas/tests/series/methods/test_equals.py",
+        "pandas/tests/series/methods/test_fillna.py",
+        "pandas/tests/series/methods/test_interpolate.py",
+        "pandas/tests/series/methods/test_map.py",
+        "pandas/tests/series/methods/test_quantile.py",
+        "pandas/tests/series/methods/test_replace.py",
+        "pandas/tests/series/methods/test_truncate.py",
+        "pandas/tests/series/methods/test_tz_localize.py",
+        "pandas/tests/series/methods/test_unique.py",
+        "pandas/tests/series/methods/test_value_counts.py",
+        "pandas/tests/series/test_arithmetic.py",
+        "pandas/tests/series/test_arrow_interface.py",
+        "pandas/tests/series/test_constructors.py",
+        "pandas/tests/series/test_cumulative.py",
+        "pandas/tests/series/test_formats.py",
+        "pandas/tests/series/test_logical_ops.py",
+        "pandas/tests/series/test_reductions.py",
+        "pandas/tests/series/test_ufunc.py",
+        "pandas/tests/test_algos.py",
+        "pandas/tests/tools/test_to_datetime.py",
+        "pandas/tests/tools/test_to_numeric.py",
+        "pandas/tests/tseries/offsets/test_dst.py",
+        "pandas/tests/tseries/offsets/test_month.py",
+        "pandas/tests/tseries/offsets/test_offsets.py",
+        "pandas/tests/tseries/offsets/test_offsets_properties.py",
+        "pandas/tests/tslibs/test_liboffsets.py",
+        "pandas/tests/tslibs/test_parsing.py",
+        "pandas/tests/tslibs/test_timezones.py",
+        "pandas/tests/tslibs/test_tzconversion.py",
+        "pandas/tests/util/test_hashing.py",
+        "pandas/tests/util/test_shares_memory.py"
+      ]
+    },
+    {
+      "sha": "a60a28236003ade24dcd784d2ef59f30155eb6c9",
+      "time": "2026-12-14T22:33:46Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexes/multi.py",
+        "pandas/tests/indexes/multi/test_analytics.py",
+        "pandas/tests/indexes/multi/test_indexing.py",
+        "pandas/tests/indexes/multi/test_lexsort.py",
+        "pandas/tests/indexing/multiindex/test_slice.py"
+      ]
+    },
+    {
+      "sha": "4d82a3e5243929db449ddbc474d40d098e6ab235",
+      "time": "2026-12-14T22:56:58Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "b9a4974b4e59cf098f0396cd0a2aab90e46b94f7",
+      "time": "2026-12-15T17:06:36Z",
+      "fix": true,
+      "files": [
+        "pandas/core/dtypes/cast.py",
+        "pandas/core/dtypes/dtypes.py",
+        "pandas/tests/arrays/numpy_/test_numpy.py"
+      ]
+    },
+    {
+      "sha": "a707a643b0d0ad49ad086f3ba0f645d19d28f3f9",
+      "time": "2026-12-15T17:07:24Z",
+      "fix": false,
+      "files": [
+        "pandas/core/internals/blocks.py",
+        "pandas/core/internals/managers.py",
+        "pandas/core/reshape/reshape.py",
+        "pandas/tests/frame/test_stack_unstack.py"
+      ]
+    },
+    {
+      "sha": "a0f708452214a37e11d9d5ded6c0203a39ebcafa",
+      "time": "2026-12-15T17:08:27Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "79e97ba7553d8a724561a739a782c57826244b78",
+      "time": "2026-12-15T17:14:07Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/floating.py",
+        "pandas/core/arrays/numeric.py",
+        "pandas/tests/arrays/floating/test_construction.py",
+        "pandas/tests/arrays/integer/test_construction.py"
+      ]
+    },
+    {
+      "sha": "f4041845d310380f7f70bddbf6e0deb37296a3cb",
+      "time": "2026-12-15T17:44:17Z",
+      "fix": false,
+      "files": [
+        "pandas/io/formats/csvs.py",
+        "pandas/tests/io/formats/test_to_csv.py"
+      ]
+    },
+    {
+      "sha": "5af54b0e93307fe89da53a5b4ff205556b437904",
+      "time": "2026-12-15T17:58:15Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "946806bbd08f63144ce7dab356e8dfe5023ba23e",
+      "time": "2026-12-15T19:11:09Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/string_.py",
+        "pandas/tests/arrays/string_/test_string.py",
+        "pandas/tests/strings/test_extract.py"
+      ]
+    },
+    {
+      "sha": "8198b48c718bf7cb36ebfcb24aed44a26abbc37d",
+      "time": "2026-12-15T19:43:48Z",
+      "fix": false,
+      "files": [
+        "pandas/tests/api/test_api.py",
+        "pandas/tests/frame/test_api.py",
+        "pandas/tests/indexes/test_base.py",
+        "pandas/tests/io/parser/test_c_parser_only.py",
+        "pandas/tests/io/parser/test_parallel_read.py",
+        "pandas/tests/io/test_pickle.py",
+        "pandas/tests/libs/test_hashtable.py",
+        "pandas/tests/resample/test_resampler_grouper.py",
+        "pandas/tests/test_common.py"
+      ]
+    },
+    {
+      "sha": "448a519e33f8e513cda202866f8053df8ecfcaf9",
+      "time": "2026-12-15T21:39:38Z",
+      "fix": true,
+      "files": [
+        "pandas/_testing/__init__.py",
+        "pandas/_testing/contexts.py",
+        "pandas/tests/io/json/test_pandas.py",
+        "pandas/tests/io/test_html.py",
+        "pandas/tests/io/xml/test_xml.py",
+        "pandas/tests/util/test_raises_http_error.py"
+      ]
+    },
+    {
+      "sha": "7ccb2817a6aff48226789a8ff83e5ef4c3e7fc32",
+      "time": "2026-12-15T21:58:54Z",
+      "fix": false,
+      "files": [
+        "pandas/core/indexes/base.py",
+        "pandas/core/indexes/multi.py",
+        "pandas/core/indexes/range.py",
+        "pandas/tests/indexes/categorical/test_indexing.py",
+        "pandas/tests/indexes/datetimes/test_indexing.py",
+        "pandas/tests/indexes/multi/test_take.py",
+        "pandas/tests/indexes/numeric/test_indexing.py",
+        "pandas/tests/indexes/period/test_indexing.py",
+        "pandas/tests/indexes/ranges/test_indexing.py",
+        "pandas/tests/indexes/test_base.py",
+        "pandas/tests/indexes/test_indexing.py",
+        "pandas/tests/indexes/timedeltas/test_indexing.py"
+      ]
+    },
+    {
+      "sha": "c26aa9f9dd2db104bbd5ffc5e6036587007dfb9b",
+      "time": "2026-12-15T22:00:32Z",
+      "fix": true,
+      "files": [
+        "pandas/core/strings/accessor.py",
+        "pandas/tests/strings/test_find_replace.py"
+      ]
+    },
+    {
+      "sha": "ffe1306952d166da36b730e2134efd7da1c85266",
+      "time": "2026-12-15T22:04:25Z",
+      "fix": true,
+      "files": [
+        "pandas/core/internals/managers.py",
+        "pandas/tests/frame/methods/test_isetitem.py"
+      ]
+    },
+    {
+      "sha": "8459eb52767ab027f5f552cf9bfe51579f7c28a2",
+      "time": "2026-12-15T22:08:43Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexing.py",
+        "pandas/tests/indexing/test_loc.py"
+      ]
+    },
+    {
+      "sha": "341129d8ec4cfd6f2218ffc391c9ee622b2cd16c",
+      "time": "2026-12-16T02:08:50Z",
+      "fix": false,
+      "files": [
+        "pandas/core/construction.py",
+        "pandas/core/frame.py",
+        "pandas/core/internals/construction.py",
+        "pandas/tests/copy_view/test_constructors.py",
+        "pandas/tests/frame/constructors/test_from_dict.py",
+        "pandas/tests/frame/test_constructors.py"
+      ]
+    },
+    {
+      "sha": "19e52fec0c986e8c480d3e6a6ba6ec07ceea2727",
+      "time": "2026-12-16T02:11:12Z",
+      "fix": true,
+      "files": [
+        "pandas/core/reshape/reshape.py",
+        "pandas/tests/series/methods/test_unstack.py"
+      ]
+    },
+    {
+      "sha": "f462f69d629a88b983fab95455135a4726f3422f",
+      "time": "2026-12-16T02:46:38Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/arrow/array.py",
+        "pandas/tests/arrays/arrow/test_reductions.py"
+      ]
+    },
+    {
+      "sha": "64339536b7d6c5939d1b903f88372d22a0b44385",
+      "time": "2026-12-16T02:51:17Z",
+      "fix": true,
+      "files": [
+        "pandas/core/frame.py",
+        "pandas/tests/frame/methods/test_diff.py"
+      ]
+    },
+    {
+      "sha": "196d77c796b682ec059df340b6ef7f42837c1c44",
+      "time": "2026-12-16T03:48:30Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexes/base.py",
+        "pandas/tests/indexes/numeric/test_indexing.py",
+        "pandas/tests/indexes/numeric/test_join.py"
+      ]
+    },
+    {
+      "sha": "f1f5295f806d6c400d1b8a94325377fcc1c22717",
+      "time": "2026-12-16T15:42:11Z",
+      "fix": false,
+      "files": [
+        "pandas/core/indexing.py",
+        "pandas/tests/indexing/multiindex/test_setitem.py",
+        "pandas/tests/indexing/test_partial.py"
+      ]
+    },
+    {
+      "sha": "d607764749988bca11e86379a09bdf93613472f6",
+      "time": "2026-12-16T16:05:11Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexing.py",
+        "pandas/tests/indexing/test_indexing.py"
+      ]
+    },
+    {
+      "sha": "ab1c578d462cf2d71bc5ad42bcf9ae7e5ca44b23",
+      "time": "2026-12-16T16:18:21Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexes/base.py",
+        "pandas/core/indexes/category.py",
+        "pandas/core/indexes/datetimelike.py",
+        "pandas/core/indexes/interval.py",
+        "pandas/core/indexes/multi.py",
+        "pandas/core/indexes/range.py",
+        "pandas/core/window/ewm.py"
+      ]
+    },
+    {
+      "sha": "4cde280a4a5dce846d11cfc78464faf9e701cccd",
+      "time": "2026-12-16T16:52:58Z",
+      "fix": false,
+      "files": [
+        "pandas/tests/frame/test_stack_unstack.py"
+      ]
+    },
+    {
+      "sha": "97ab296710b1bd90ce6cbe2d65a59a238678bd8d",
+      "time": "2026-12-16T17:11:49Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "17395376f96242d27b8bd84c40702dbb13557d44",
+      "time": "2026-12-16T17:34:30Z",
+      "fix": true,
+      "files": [
+        "pandas/core/window/rolling.py",
+        "pandas/tests/window/test_api.py"
+      ]
+    },
+    {
+      "sha": "666069e5fcbbb8b0fffd55c60757e0d325957d1a",
+      "time": "2026-12-16T17:35:36Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "7ca68bcd24c8acbf32eefb7dde6892a0ac185bb8",
+      "time": "2026-12-16T17:44:35Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "e90795ff0e9a648ffd1eb23385cea9749b0ea19d",
+      "time": "2026-12-16T20:26:32Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "7f5cc3bc53af07ffd9407d0202690a9018a4f7c2",
+      "time": "2026-12-16T22:30:27Z",
+      "fix": true,
+      "files": [
+        "pandas/core/reshape/tile.py",
+        "pandas/tests/reshape/test_cut.py"
+      ]
+    },
+    {
+      "sha": "b28c4d88fc1f9eab908558450674cb16611c7c6e",
+      "time": "2026-12-16T22:56:38Z",
+      "fix": true,
+      "files": [
+        "pandas/tests/tseries/offsets/test_offsets.py"
+      ]
+    },
+    {
+      "sha": "d234eb9b0b0d9bdfaaebaccd71b33c9a3425826d",
+      "time": "2026-12-16T23:21:34Z",
+      "fix": true,
+      "files": [
+        "pandas/tests/io/formats/style/test_to_latex.py"
+      ]
+    },
+    {
+      "sha": "4803e008312a1761567bef26f40a5d771aee2af2",
+      "time": "2026-12-16T23:34:16Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/arrow/array.py",
+        "pandas/tests/arrays/arrow/test_conversion.py",
+        "pandas/tests/arrays/arrow/test_indexing.py"
+      ]
+    },
+    {
+      "sha": "d83b825eb8320af0bc7a7ba65df299a89f34ff87",
+      "time": "2026-12-17T00:39:02Z",
+      "fix": true,
+      "files": [
+        "pandas/core/reshape/reshape.py",
+        "pandas/tests/frame/test_stack_unstack.py"
+      ]
+    },
+    {
+      "sha": "3260ed1b428fddc1cd56490726bd50dfab7d2c6e",
+      "time": "2026-12-17T02:09:05Z",
+      "fix": false,
+      "files": [
+        "pandas/tests/tseries/offsets/test_common.py",
+        "pandas/tests/tseries/offsets/test_offsets.py",
+        "pandas/tests/tseries/offsets/test_week.py"
+      ]
+    },
+    {
+      "sha": "af6c65eef9534fd166d030e88f35bfe16c5b7410",
+      "time": "2026-12-17T16:24:18Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "8804689e46f99374532d380945817870e4da4673",
+      "time": "2026-12-17T16:25:39Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "606dd53635e5e6b89ea8d9b3593bb513504084dd",
+      "time": "2026-12-17T16:28:07Z",
+      "fix": true,
+      "files": [
+        "pandas/io/sql/base.py",
+        "pandas/tests/io/test_sql.py"
+      ]
+    },
+    {
+      "sha": "04ab27dfd1b93a3526f2841dc3e29f300167e794",
+      "time": "2026-12-17T16:38:31Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/arrow/array.py",
+        "pandas/tests/arrays/arrow/test_reductions.py",
+        "pandas/tests/arrays/string_/test_string.py"
+      ]
+    },
+    {
+      "sha": "e402d9fef24b397cdbbb38466b60b274b74c9e7f",
+      "time": "2026-12-17T16:48:11Z",
+      "fix": false,
+      "files": [
+        "pandas/core/algorithms.py",
+        "pandas/tests/series/methods/test_map.py"
+      ]
+    },
+    {
+      "sha": "e35d5b51e0840656d780ccf0b679d3ba2bb7abeb",
+      "time": "2026-12-17T22:09:10Z",
+      "fix": false,
+      "files": [
+        "pandas/core/base.py",
+        "pandas/core/frame.py",
+        "pandas/core/generic.py",
+        "pandas/core/groupby/groupby.py",
+        "pandas/core/indexes/base.py",
+        "pandas/core/indexes/multi.py",
+        "pandas/core/indexes/range.py",
+        "pandas/core/series.py",
+        "pandas/tests/base/test_conversion.py",
+        "pandas/tests/base/test_value_counts.py",
+        "pandas/tests/frame/methods/test_describe.py",
+        "pandas/tests/frame/methods/test_duplicated.py",
+        "pandas/tests/frame/methods/test_rank.py",
+        "pandas/tests/frame/methods/test_sample.py",
+        "pandas/tests/frame/methods/test_shift.py",
+        "pandas/tests/frame/methods/test_to_numpy.py",
+        "pandas/tests/frame/methods/test_value_counts.py",
+        "pandas/tests/indexes/test_common.py",
+        "pandas/tests/series/methods/test_duplicated.py",
+        "pandas/tests/series/methods/test_rank.py"
+      ]
+    },
+    {
+      "sha": "aa972ca710203e56025ae767206fee413201dbbb",
+      "time": "2026-12-17T23:16:57Z",
+      "fix": false,
+      "files": [
+        "pandas/core/arrays/arrow/array.py",
+        "pandas/core/arrays/base.py",
+        "pandas/core/arrays/datetimelike.py",
+        "pandas/core/arrays/masked.py",
+        "pandas/core/groupby/groupby.py",
+        "pandas/tests/groupby/methods/test_quantile.py"
+      ]
+    },
+    {
+      "sha": "7f86d2ec632d1496f029cc4a263dd73e4012ef7a",
+      "time": "2026-12-17T23:54:38Z",
+      "fix": true,
+      "files": [
+        "pandas/core/reshape/reshape.py",
+        "pandas/tests/frame/test_stack_unstack.py",
+        "pandas/tests/series/methods/test_unstack.py"
+      ]
+    },
+    {
+      "sha": "68d84e66b088b75ed9fa4e15808c7f221a056c5a",
+      "time": "2026-12-17T23:57:04Z",
+      "fix": true,
+      "files": [
+        "pandas/core/array_algos/masked_reductions.py",
+        "pandas/core/arrays/masked.py",
+        "pandas/tests/reductions/test_reductions.py"
+      ]
+    },
+    {
+      "sha": "d3a35f9b0d127a4c0c7e8148fd0430c90f8977a8",
+      "time": "2026-12-18T04:37:48Z",
+      "fix": false,
+      "files": [
+        "pandas/_typing.py",
+        "pandas/api/typing/aliases.py",
+        "pandas/core/frame.py",
+        "pandas/io/formats/xml.py",
+        "pandas/io/html.py",
+        "pandas/io/xml.py",
+        "pandas/tests/api/test_api.py",
+        "pandas/tests/io/test_common.py",
+        "pandas/tests/io/test_html.py",
+        "pandas/tests/io/xml/test_to_xml.py",
+        "pandas/tests/io/xml/test_xml.py",
+        "pandas/tests/io/xml/test_xml_dtypes.py",
+        "pandas/tests/test_optional_dependency.py"
+      ]
+    },
+    {
+      "sha": "3933a2b4dd6a0644202686984c09ea6afed15eb7",
+      "time": "2026-12-18T13:47:21Z",
+      "fix": true,
+      "files": [
+        "pandas/compat/__init__.py",
+        "pandas/core/dtypes/cast.py",
+        "pandas/core/frame.py",
+        "pandas/core/internals/construction.py",
+        "pandas/tests/frame/test_constructors.py"
+      ]
+    },
+    {
+      "sha": "4fb4d28caf54e4d99fce0e4bcd6a99e57f373fa3",
+      "time": "2026-12-18T16:08:40Z",
+      "fix": true,
+      "files": [
+        "pandas/core/strings/accessor.py",
+        "pandas/tests/strings/test_get_dummies.py"
+      ]
+    },
+    {
+      "sha": "67c26e6b91cb99b57b2b64879276bdfedc2c04d8",
+      "time": "2026-12-18T20:45:57Z",
+      "fix": true,
+      "files": [
+        "pandas/io/sql/base.py",
+        "pandas/io/sql/dbapi2.py",
+        "pandas/tests/io/test_sql.py"
+      ]
+    },
+    {
+      "sha": "1a55f968ebbc9edf54235d744c60711c067081b8",
+      "time": "2026-12-18T20:47:41Z",
+      "fix": true,
+      "files": [
+        "pandas/core/generic.py",
+        "pandas/tests/frame/test_api.py"
+      ]
+    },
+    {
+      "sha": "db6b5ec20e3808abb71e52fa8b45099955ff7a85",
+      "time": "2026-12-19T15:11:22Z",
+      "fix": false,
+      "files": [
+        "pandas/io/excel/_base.py",
+        "pandas/tests/io/excel/test_readers.py"
+      ]
+    },
+    {
+      "sha": "9e62e6730188f3b2952f9079ee6c028e411df6a2",
+      "time": "2026-12-19T15:24:27Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexes/base.py",
+        "pandas/core/indexes/multi.py",
+        "pandas/tests/indexes/multi/test_duplicates.py",
+        "pandas/tests/indexes/test_common.py"
+      ]
+    },
+    {
+      "sha": "4df45fc08a4dc25364f0c97fdf080666e8060836",
+      "time": "2026-12-19T16:31:50Z",
+      "fix": true,
+      "files": [
+        "pandas/core/dtypes/cast.py",
+        "pandas/tests/frame/test_constructors.py",
+        "pandas/tests/series/test_constructors.py"
+      ]
+    },
+    {
+      "sha": "9bb2c796522f9c0a4715472a07c3288be849f8ab",
+      "time": "2026-12-21T15:21:56Z",
+      "fix": true,
+      "files": [
+        "pandas/io/sql/adbc.py",
+        "pandas/tests/io/test_sql.py"
+      ]
+    },
+    {
+      "sha": "d95fd92f3ffcbf4b9a3f1d1bdbc896b739bc8961",
+      "time": "2026-12-21T17:05:48Z",
+      "fix": false,
+      "files": [
+        "pandas/tests/arithmetic/test_numeric.py",
+        "pandas/tests/tseries/offsets/test_ticks.py"
+      ]
+    },
+    {
+      "sha": "9710083adcb9b9e684fc615ab1832cb2854a990f",
+      "time": "2026-12-21T19:54:30Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "f717564372b0666c1f14dcf501f5271580941a49",
+      "time": "2026-12-21T21:40:38Z",
+      "fix": false,
+      "files": [
+        "pandas/core/generic.py",
+        "pandas/io/formats/style.py",
+        "pandas/io/formats/style_render.py",
+        "pandas/io/sql/api.py"
+      ]
+    },
+    {
+      "sha": "70ed595dd9504227646badbd36650849ef5b6a7b",
+      "time": "2026-12-21T21:51:25Z",
+      "fix": false,
+      "files": [
+        "pandas/tests/io/pytables/common.py",
+        "pandas/tests/io/pytables/test_append.py",
+        "pandas/tests/io/pytables/test_errors.py",
+        "pandas/tests/io/pytables/test_file_handling.py",
+        "pandas/tests/io/pytables/test_put.py",
+        "pandas/tests/io/pytables/test_retain_attributes.py",
+        "pandas/tests/io/pytables/test_round_trip.py",
+        "pandas/tests/io/pytables/test_store.py",
+        "pandas/tests/io/test_common.py"
+      ]
+    },
+    {
+      "sha": "a7179321aa2fa601ae812185feafcbfc8892cf4f",
+      "time": "2026-12-21T22:44:26Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexes/base.py",
+        "pandas/core/indexes/multi.py",
+        "pandas/tests/indexes/multi/test_drop.py",
+        "pandas/tests/indexes/test_base.py"
+      ]
+    },
+    {
+      "sha": "d52ffb7acacde65204643e55e7c4f04ad5750dee",
+      "time": "2026-12-21T22:48:13Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "597b53d3eda74082d199c84a3897eb3374490b1f",
+      "time": "2026-12-21T22:52:22Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexing.py",
+        "pandas/tests/indexing/test_iloc.py"
+      ]
+    },
+    {
+      "sha": "c07159293a63274d474bded296ee8108f1da645c",
+      "time": "2026-12-21T23:42:38Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/string_arrow.py",
+        "pandas/tests/arrays/string_/test_string.py"
+      ]
+    },
+    {
+      "sha": "41ce818b760a90b0348859d58c7dadddc2c3f139",
+      "time": "2026-12-22T00:02:32Z",
+      "fix": true,
+      "files": [
+        "pandas/core/internals/construction.py",
+        "pandas/tests/frame/test_constructors.py"
+      ]
+    },
+    {
+      "sha": "da086f86dcfdb009cec315c263e8d5eeb8ac7155",
+      "time": "2026-12-22T03:22:17Z",
+      "fix": false,
+      "files": [
+        "pandas/core/algorithms.py",
+        "pandas/core/arrays/base.py",
+        "pandas/core/arrays/numpy_.py",
+        "pandas/core/arrays/sparse/array.py",
+        "pandas/core/frame.py",
+        "pandas/core/indexes/base.py",
+        "pandas/core/internals/concat.py",
+        "pandas/io/formats/format.py",
+        "pandas/io/parsers/base_parser.py",
+        "pandas/tests/extension/array_with_attr/array.py",
+        "pandas/tests/extension/date/array.py",
+        "pandas/tests/extension/decimal/array.py",
+        "pandas/tests/extension/list/array.py",
+        "pandas/tests/extension/test_common.py",
+        "pandas/tests/extension/uuid/test_uuid.py",
+        "pandas/tests/series/test_formats.py"
+      ]
+    },
+    {
+      "sha": "24e174b9a62fc0a9c19c6fef9a7ed491db1a03a0",
+      "time": "2026-12-22T16:51:35Z",
+      "fix": true,
+      "files": [
+        "pandas/io/sql/dbapi2.py",
+        "pandas/tests/io/test_sql.py"
+      ]
+    },
+    {
+      "sha": "6a5325cc944351dec77bfbbdd4d5c6298c69d43b",
+      "time": "2026-12-22T16:53:22Z",
+      "fix": false,
+      "files": [
+        "pandas/io/common.py"
+      ]
+    },
+    {
+      "sha": "57c0c516d34f0334e17e3a38d0a747ccfaf70426",
+      "time": "2026-12-22T16:55:17Z",
+      "fix": true,
+      "files": [
+        "pandas/tests/io/json/test_pandas.py",
+        "pandas/tests/io/json/test_ujson.py"
+      ]
+    },
+    {
+      "sha": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+      "time": "2026-12-22T17:26:12Z",
+      "fix": false,
+      "files": [
+        "pandas/io/sas/sas7bdat.py",
+        "pandas/io/sas/sas_dates.py",
+        "pandas/io/sas/sas_xport.py",
+        "pandas/tests/io/sas/test_xport.py"
+      ]
+    },
+    {
+      "sha": "cf2ebc27728d0efb591d987d10938a7cb0c680e7",
+      "time": "2026-12-22T22:16:36Z",
+      "fix": true,
+      "files": [
+        "pandas/core/tools/numeric.py",
+        "pandas/tests/tools/test_to_numeric.py"
+      ]
+    },
+    {
+      "sha": "074bc729caf8a035798d62981398b83ce7524755",
+      "time": "2026-12-22T22:27:54Z",
+      "fix": true,
+      "files": [
+        "pandas/tests/io/sas/test_sas7bdat.py"
+      ]
+    },
+    {
+      "sha": "9670b9a7a8fd95bb60a5f81d2056c249048737a6",
+      "time": "2026-12-22T22:40:27Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/timedeltas.py",
+        "pandas/tests/indexes/timedeltas/test_timedelta_range.py"
+      ]
+    },
+    {
+      "sha": "6490e314833453cb38cf7eb1277de9188f983243",
+      "time": "2026-12-23T18:13:52Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "0a01fe431006649067ef446b2c3140ecd8389822",
+      "time": "2026-12-23T18:14:42Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "08e83311ecba725f0b3d8a00c90f160c0e7abb51",
+      "time": "2026-12-23T18:51:16Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "ef617333b8a0a59f06411765fb8cf27c9b8bb5e3",
+      "time": "2026-12-23T23:05:44Z",
+      "fix": false,
+      "files": [
+        "pandas/core/frame.py",
+        "pandas/plotting/_matplotlib/core.py",
+        "pandas/tests/frame/methods/test_select_dtypes.py"
+      ]
+    },
+    {
+      "sha": "7d97a8fb0944640257f9ebc54666623186390387",
+      "time": "2026-12-23T23:09:18Z",
+      "fix": false,
+      "files": [
+        "pandas/core/indexing.py",
+        "pandas/tests/indexing/test_iloc.py",
+        "pandas/tests/indexing/test_indexing.py"
+      ]
+    },
+    {
+      "sha": "71902be5336ded1cd7015125f47434cd8a1affce",
+      "time": "2026-12-24T16:07:48Z",
+      "fix": false,
+      "files": [
+        "pandas/core/nanops.py",
+        "pandas/tests/test_nanops.py"
+      ]
+    },
+    {
+      "sha": "0eeb0be1c205ee18e87ba2a2a668fc74bbdd838a",
+      "time": "2026-12-24T16:31:53Z",
+      "fix": true,
+      "files": [
+        "pandas/core/frame.py",
+        "pandas/tests/frame/methods/test_shift.py"
+      ]
+    },
+    {
+      "sha": "7634578d73b02ac220c17062d241825f558c7dad",
+      "time": "2026-12-24T18:47:07Z",
+      "fix": true,
+      "files": [
+        "pandas/core/indexes/base.py",
+        "pandas/core/indexes/range.py",
+        "pandas/core/series.py",
+        "pandas/tests/indexes/test_common.py",
+        "pandas/util/_validators.py"
+      ]
+    },
+    {
+      "sha": "cf335f519551a2c0aaa6b05d0ff032b955b0d57c",
+      "time": "2026-12-24T18:49:13Z",
+      "fix": true,
+      "files": [
+        "pandas/core/arrays/arrow/array.py",
+        "pandas/core/indexes/accessors.py",
+        "pandas/tests/arrays/arrow/test_datetimelike.py"
+      ]
+    },
+    {
+      "sha": "323d0ddb9904a436b50b0b6ba4603d7845109cd6",
+      "time": "2026-12-25T00:21:59Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "20a995914fcdc40759d8acf7c69ef30171283007",
+      "time": "2026-12-25T00:23:22Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "4c44177ea3590f33c0f786abd6e9bd43ca506019",
+      "time": "2026-12-25T13:16:59Z",
+      "fix": true,
+      "files": [
+        "pandas/core/reshape/reshape.py",
+        "pandas/tests/frame/test_stack_unstack.py"
+      ]
+    },
+    {
+      "sha": "519bb2edaac1f3c5648ff6c231cb6679f5aa77f5",
+      "time": "2026-12-25T16:30:17Z",
+      "fix": false,
+      "files": [
+        "pandas/io/parquet.py",
+        "pandas/io/pickle.py",
+        "pandas/io/sql/api.py",
+        "pandas/tests/io/test_parquet.py",
+        "pandas/tests/io/test_pickle.py",
+        "pandas/tests/io/test_sql.py"
+      ]
+    },
+    {
+      "sha": "f6b3856d5baf960c829c804278301d07d730e34d",
+      "time": "2026-12-25T16:31:44Z",
+      "fix": true,
+      "files": [
+        "pandas/core/internals/construction.py",
+        "pandas/tests/copy_view/test_constructors.py"
+      ]
+    },
+    {
+      "sha": "e398c4f39b69f77267604d3497d8a5d25175c459",
+      "time": "2026-12-27T18:26:03Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "5dedc922537c7a54f2ffc9df87c4f2f0ca15c54f",
+      "time": "2026-12-28T17:10:31Z",
+      "fix": false,
+      "files": [
+        "pandas/core/groupby/groupby.py",
+        "pandas/tests/groupby/methods/test_groupby_shift_diff.py",
+        "pandas/tests/groupby/test_api.py",
+        "pandas/tests/groupby/test_numeric_only.py"
+      ]
+    },
+    {
+      "sha": "784e1bab7bf51a49de967e02395e9bd6352886be",
+      "time": "2026-12-28T17:15:33Z",
+      "fix": false,
+      "files": [
+        "pandas/plotting/_core.py"
+      ]
+    },
+    {
+      "sha": "e281233494437bbdf6d0bbbc738a8e2f839aea4f",
+      "time": "2026-12-29T14:19:59Z",
+      "fix": true,
+      "files": [
+        "pandas/core/algorithms.py",
+        "pandas/core/sorting.py",
+        "pandas/tests/frame/methods/test_sort_values.py",
+        "pandas/tests/series/methods/test_argsort.py",
+        "pandas/tests/series/methods/test_sort_values.py",
+        "pandas/tests/test_algos.py"
+      ]
+    },
+    {
+      "sha": "7463557a10dc33bcb40f3b53a69c74a53264fc56",
+      "time": "2026-12-29T16:10:56Z",
+      "fix": true,
+      "files": [
+        "pandas/core/generic.py",
+        "pandas/core/indexes/base.py",
+        "pandas/tests/frame/methods/test_align.py",
+        "pandas/tests/series/methods/test_align.py"
+      ]
+    },
+    {
+      "sha": "e958c27775e4ea023daa3b5efcff5add16c57dae",
+      "time": "2026-12-29T16:20:34Z",
+      "fix": true,
+      "files": [
+        "pandas/io/stata.py",
+        "pandas/tests/io/test_stata.py"
+      ]
+    },
+    {
+      "sha": "dfd0262a9309ef730959ca486f503474882beee4",
+      "time": "2026-12-29T22:38:56Z",
+      "fix": true,
+      "files": [
+        "pandas/plotting/_matplotlib/core.py",
+        "pandas/tests/plotting/frame/test_frame.py",
+        "pandas/tests/plotting/test_groupby.py"
+      ]
+    },
+    {
+      "sha": "359127de8d6d03cc9113efa5d305a09d467d7831",
+      "time": "2026-12-29T22:52:52Z",
+      "fix": true,
+      "files": [
+        "pandas/core/resample.py",
+        "pandas/tests/resample/test_resample_api.py"
+      ]
+    }
+  ],
+  "scikit-learn/scikit-learn": [
+    {
+      "sha": "da25a7e6b61a70b0dea724006bdcf52bdcc6ba10",
+      "time": "2026-12-01T09:22:47Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "e8d44c9c8ad02eecda8ad2056a47874cb3b02133",
+      "time": "2026-12-01T10:25:49Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "98a4af5b0c653a7f7926d38491b016108efbdfc9",
+      "time": "2026-12-01T10:29:26Z",
+      "fix": false,
+      "files": [
+        "sklearn/ensemble/_forest.py",
+        "sklearn/ensemble/_gb.py",
+        "sklearn/ensemble/tests/test_forest.py",
+        "sklearn/ensemble/tests/test_gradient_boosting.py",
+        "sklearn/tree/_classes.py",
+        "sklearn/tree/_preprocessing.py",
+        "sklearn/tree/tests/test_split.py",
+        "sklearn/tree/tests/test_tree.py"
+      ]
+    },
+    {
+      "sha": "79129f1aaff4fb8a6a510a5522991ff603b06bc3",
+      "time": "2026-12-01T13:50:05Z",
+      "fix": true,
+      "files": [
+        "sklearn/cluster/tests/test_k_means.py",
+        "sklearn/utils/parallel.py"
+      ]
+    },
+    {
+      "sha": "9fc8a9773da00e68b58521dd209c7feb32eaddd6",
+      "time": "2026-12-01T14:34:13Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "be5598c80620ed4e2759cc2455025bd373b6f107",
+      "time": "2026-12-02T01:02:22Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "1a5ffa0f875b08bda359a17fc2c3a884593982f0",
+      "time": "2026-12-02T06:33:07Z",
+      "fix": false,
+      "files": [
+        "sklearn/utils/_array_api.py",
+        "sklearn/utils/estimator_checks.py",
+        "sklearn/utils/tests/test_array_api.py"
+      ]
+    },
+    {
+      "sha": "200057f311678ad57985eda913a28decac6d34a3",
+      "time": "2026-12-02T09:19:30Z",
+      "fix": false,
+      "files": [
+        "sklearn/model_selection/tests/test_validation.py"
+      ]
+    },
+    {
+      "sha": "990620c9c9e9b331e18da617dfb0c7ebddfe5a96",
+      "time": "2026-12-02T10:19:05Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "b1ebf9c010a74373e9b29324d5a374f8b4e03ee2",
+      "time": "2026-12-03T02:33:34Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "6593c3bca65069a3c4ccdc01a809da20aa87d1dc",
+      "time": "2026-12-03T03:19:40Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "8ffea03007dc116fb6b8b3d0c9dd9fa5197fd58c",
+      "time": "2026-12-03T09:08:43Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "7f06b4b7d026c247a585fdfaef1b13ac94c0b1ef",
+      "time": "2026-12-03T09:37:32Z",
+      "fix": false,
+      "files": [
+        "sklearn/linear_model/_glm/tests/test_newton_solver.py"
+      ]
+    },
+    {
+      "sha": "e213c56955eb9ca1dd238837f6b3e18cb8586d13",
+      "time": "2026-12-03T10:15:50Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/tests/test_common.py"
+      ]
+    },
+    {
+      "sha": "4b3d39d6cd0dd7667dca138b18079f4d7b75d276",
+      "time": "2026-12-04T00:27:58Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "c8f54825126977d85124ec0d55dbaf6dfe002535",
+      "time": "2026-12-04T02:48:04Z",
+      "fix": false,
+      "files": [
+        "sklearn/naive_bayes.py"
+      ]
+    },
+    {
+      "sha": "5f8d767e4c65cf91f55486738ddbed226d71c7db",
+      "time": "2026-12-04T02:57:28Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "cd3a99f59da7d2b328ecd80b2de4b1acb0062103",
+      "time": "2026-12-05T00:28:23Z",
+      "fix": false,
+      "files": [
+        "sklearn/calibration.py",
+        "sklearn/compose/_column_transformer.py",
+        "sklearn/compose/_target.py",
+        "sklearn/compose/tests/test_column_transformer.py",
+        "sklearn/ensemble/_bagging.py",
+        "sklearn/ensemble/_weight_boosting.py",
+        "sklearn/feature_selection/_base.py",
+        "sklearn/feature_selection/_rfe.py",
+        "sklearn/impute/_iterative.py",
+        "sklearn/inspection/_partial_dependence.py",
+        "sklearn/inspection/_permutation_importance.py",
+        "sklearn/inspection/_plot/decision_boundary.py",
+        "sklearn/inspection/_plot/partial_dependence.py",
+        "sklearn/kernel_approximation.py",
+        "sklearn/linear_model/_bayes.py",
+        "sklearn/linear_model/_quantile.py",
+        "sklearn/metrics/_plot/precision_recall_curve.py",
+        "sklearn/metrics/_plot/regression.py",
+        "sklearn/metrics/_plot/roc_curve.py",
+        "sklearn/metrics/_plot/tests/test_precision_recall_display.py",
+        "sklearn/metrics/_plot/tests/test_roc_curve_display.py",
+        "sklearn/metrics/cluster/_unsupervised.py",
+        "sklearn/model_selection/_classification_threshold.py",
+        "sklearn/model_selection/_split.py",
+        "sklearn/model_selection/_validation.py",
+        "sklearn/neural_network/_multilayer_perceptron.py",
+        "sklearn/preprocessing/_encoders.py",
+        "sklearn/utils/__init__.py",
+        "sklearn/utils/_indexing.py",
+        "sklearn/utils/estimator_checks.py",
+        "sklearn/utils/metaestimators.py",
+        "sklearn/utils/stats.py",
+        "sklearn/utils/tests/test_indexing.py",
+        "sklearn/utils/tests/test_mocking.py",
+        "sklearn/utils/tests/test_validation.py",
+        "sklearn/utils/validation.py"
+      ]
+    },
+    {
+      "sha": "6e8a62e1f3be35c81bd6554f01755daa8c88a8da",
+      "time": "2026-12-05T08:17:05Z",
+      "fix": false,
+      "files": [
+        "sklearn/ensemble/_gb.py",
+        "sklearn/ensemble/tests/test_gradient_boosting.py",
+        "sklearn/tree/_preprocessing.py"
+      ]
+    },
+    {
+      "sha": "92040160de3c6ce20b53c6456dc5f42a771b5f14",
+      "time": "2026-12-06T16:01:03Z",
+      "fix": true,
+      "files": [
+        "sklearn/mixture/_base.py",
+        "sklearn/mixture/tests/test_mixture.py"
+      ]
+    },
+    {
+      "sha": "2be5bfaa0ef28b2f64d73a8aa50202018b54fea0",
+      "time": "2026-12-07T09:12:46Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "671df9b8bccd4398c06f4ebe0d747b018893c149",
+      "time": "2026-12-07T09:13:22Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "d007037d24497d3860696aec596c3da93cacc362",
+      "time": "2026-12-07T09:13:55Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "b616580b6588a5cbfc890b00c7b8f2c69118f016",
+      "time": "2026-12-07T09:14:32Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "77ea602d622938ad7abf68acb08db3253d71bdc7",
+      "time": "2026-12-07T12:10:22Z",
+      "fix": true,
+      "files": [
+        "sklearn/tests/test_metadata_routing.py",
+        "sklearn/utils/_metadata_requests.py"
+      ]
+    },
+    {
+      "sha": "e3961568e545b364c87cb0466b7e1639f8bd34f9",
+      "time": "2026-12-07T12:10:22Z",
+      "fix": false,
+      "files": [
+        "sklearn/tests/test_metadata_routing.py"
+      ]
+    },
+    {
+      "sha": "7c7b544859a3a53e385c18009bd9794bb8bd7855",
+      "time": "2026-12-07T12:10:22Z",
+      "fix": false,
+      "files": [
+        "sklearn/tests/test_metadata_routing.py"
+      ]
+    },
+    {
+      "sha": "14cc9b494666da761cad852e5717713c33f0fb01",
+      "time": "2026-12-07T12:10:22Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "dd348501a4d85c390e6ff7134bfb8d41e893e2de",
+      "time": "2026-12-07T14:16:21Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/tests/test_logistic.py"
+      ]
+    },
+    {
+      "sha": "bae3d9f0956c8b95ee2e65505988c7ca883e5aba",
+      "time": "2026-12-07T17:03:36Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "2d0dd6b213cb19e1174b40f0040b27089bd3f763",
+      "time": "2026-12-07T19:40:58Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "844afdbd60ab610367b4b4b1d8b045b196f49ecf",
+      "time": "2026-12-08T10:44:25Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/tests/test_logistic.py"
+      ]
+    },
+    {
+      "sha": "0fd88d8b9c9383bf583b6a0a3bdb1dae54179e37",
+      "time": "2026-12-08T17:07:15Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "66d203d44f212850c45d6050c402884aacbc321c",
+      "time": "2026-12-09T14:43:14Z",
+      "fix": false,
+      "files": [
+        "sklearn/__init__.py"
+      ]
+    },
+    {
+      "sha": "90e44bdd1d7ed057fb9d9d760ec395deb44b0aba",
+      "time": "2026-12-09T15:24:48Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "af191ca5432184fcb863edc65582079fd87726a4",
+      "time": "2026-12-09T17:56:06Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "f7fde2007789b2278828bc9d359b91af7892cbfe",
+      "time": "2026-12-10T09:12:56Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "ede4b7e289e9a8053a41e36fe32ae530bda1eac3",
+      "time": "2026-12-10T09:41:12Z",
+      "fix": false,
+      "files": [
+        "sklearn/preprocessing/_function_transformer.py",
+        "sklearn/preprocessing/tests/test_function_transformer.py",
+        "sklearn/utils/_test_common/instance_generator.py"
+      ]
+    },
+    {
+      "sha": "1d147ff04c2c377f38452573b2c4d2d4fbabe325",
+      "time": "2026-12-10T10:15:59Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "81a588e416e4826940e98769a26db4831e483d04",
+      "time": "2026-12-10T15:39:25Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "b9080f57a54996967a3193b0e619979c8ca1cc03",
+      "time": "2026-12-10T16:01:46Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "72869cb7ec67397a5f157de633bef7a3b3be296f",
+      "time": "2026-12-10T16:15:58Z",
+      "fix": false,
+      "files": [
+        "sklearn/pipeline.py",
+        "sklearn/tests/test_pipeline.py",
+        "sklearn/utils/_test_common/instance_generator.py",
+        "sklearn/utils/estimator_checks.py"
+      ]
+    },
+    {
+      "sha": "ae2235c1589aede6f3bb6dc13893d8a8661305df",
+      "time": "2026-12-10T23:40:48Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "5022ebae97d0f686c610f0d0b2c17931c9904168",
+      "time": "2026-12-11T07:48:23Z",
+      "fix": true,
+      "files": [
+        "sklearn/utils/estimator_checks.py",
+        "sklearn/utils/tests/test_estimator_checks.py"
+      ]
+    },
+    {
+      "sha": "d17b068081f80dc59454702a7cd9e75850a9c36e",
+      "time": "2026-12-11T15:06:49Z",
+      "fix": false,
+      "files": [
+        "sklearn/linear_model/_bayes.py",
+        "sklearn/linear_model/tests/test_bayes.py"
+      ]
+    },
+    {
+      "sha": "eff4fcfad04d76a42c6a8c14149edd95a8e2c289",
+      "time": "2026-12-11T16:25:54Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "09133990556a52076ba6e5cb278c223e9174d602",
+      "time": "2026-12-11T21:06:26Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "d42ef1273969e650154eeb0239fe51b740c35e87",
+      "time": "2026-12-11T23:14:25Z",
+      "fix": true,
+      "files": [
+        "sklearn/isotonic.py",
+        "sklearn/tests/test_isotonic.py"
+      ]
+    },
+    {
+      "sha": "a6d7da84cc3768d1b004efe5bbb3f9ae5126fcff",
+      "time": "2026-12-14T00:52:31Z",
+      "fix": true,
+      "files": []
+    },
+    {
+      "sha": "e528db232aea4aa91194f5bd02245fb7c09447d5",
+      "time": "2026-12-14T04:10:28Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_glm/_newton_solver.py"
+      ]
+    },
+    {
+      "sha": "b271a231bd9b87d75c32bf23ffc8419f645bf569",
+      "time": "2026-12-14T12:00:56Z",
+      "fix": true,
+      "files": [
+        "sklearn/utils/_array_api.py",
+        "sklearn/utils/tests/test_array_api.py"
+      ]
+    },
+    {
+      "sha": "6cf589ec6c246528865f95432916d547fc078635",
+      "time": "2026-12-14T15:20:17Z",
+      "fix": true,
+      "files": [
+        "sklearn/model_selection/_search_successive_halving.py",
+        "sklearn/model_selection/tests/test_successive_halving.py"
+      ]
+    },
+    {
+      "sha": "2bd2297bd3b211633ebdb77ff5e01163ef3f4e6f",
+      "time": "2026-12-14T18:52:53Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_glm/_newton_solver.py",
+        "sklearn/linear_model/_glm/tests/test_glm.py",
+        "sklearn/linear_model/_glm/tests/test_newton_solver.py",
+        "sklearn/utils/optimize.py",
+        "sklearn/utils/tests/test_optimize.py"
+      ]
+    },
+    {
+      "sha": "91258b1b751eee672c36d4e92fb2447c03e2d844",
+      "time": "2026-12-14T20:27:38Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_least_angle.py"
+      ]
+    },
+    {
+      "sha": "e588a6a606e0c49d802b961feb200126367273f6",
+      "time": "2026-12-15T10:01:38Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/tests/test_logistic.py",
+        "sklearn/linear_model/tests/test_sparse_coordinate_descent.py"
+      ]
+    },
+    {
+      "sha": "71b0fffcd446acc247eb3765ebf5581e79aec801",
+      "time": "2026-12-15T14:39:17Z",
+      "fix": false,
+      "files": [
+        "sklearn/utils/tests/test_validation.py"
+      ]
+    },
+    {
+      "sha": "107d174fb2895d58b10e702f5e85eed51208d37d",
+      "time": "2026-12-16T07:55:11Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_base.py",
+        "sklearn/utils/estimator_checks.py"
+      ]
+    },
+    {
+      "sha": "f3ad61aa9db5f3141b007c2ac15cdbe468aff5d8",
+      "time": "2026-12-16T16:01:34Z",
+      "fix": false,
+      "files": [
+        "sklearn/isotonic.py"
+      ]
+    },
+    {
+      "sha": "12a390871ba188ac2bc6376e00025ae05f794fcf",
+      "time": "2026-12-17T07:08:14Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "532ffb2cea4d028d5664ab18722f9266a5f72da2",
+      "time": "2026-12-17T07:10:55Z",
+      "fix": true,
+      "files": [
+        "sklearn/cluster/_hdbscan/hdbscan.py",
+        "sklearn/cluster/tests/test_hdbscan.py"
+      ]
+    },
+    {
+      "sha": "6298db32ddedbd59d2196f5a45d2fe39742c1f9a",
+      "time": "2026-12-17T16:11:28Z",
+      "fix": false,
+      "files": [
+        "sklearn/ensemble/_hist_gradient_boosting/tests/test_histogram.py"
+      ]
+    },
+    {
+      "sha": "489c90fb5c402240700c8e8135a22ea04dcad1cb",
+      "time": "2026-12-18T03:28:02Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_glm/tests/test_newton_solver.py",
+        "sklearn/linear_model/tests/test_coordinate_descent.py"
+      ]
+    },
+    {
+      "sha": "e7c796bbf0d8111fe0d21c821e8124dad3aff606",
+      "time": "2026-12-18T03:31:07Z",
+      "fix": true,
+      "files": [
+        "sklearn/callback/_transport.py",
+        "sklearn/callback/tests/test_transport.py"
+      ]
+    },
+    {
+      "sha": "8d9b6359f350f3e405834acba7cbb89ef2ffe62a",
+      "time": "2026-12-18T08:59:27Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "2c2d7bcf1c90e4a3cdfbd170bb432f359015ba00",
+      "time": "2026-12-18T09:00:59Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "2a016ea58824cbbd66ed8d3bfe3b26fcc0c41a06",
+      "time": "2026-12-18T09:02:11Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "d681117b479d268a0ae2095231d2779a30a28ee2",
+      "time": "2026-12-18T09:04:12Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "b75ee5eaa6a3fe0f8fac20019d24ebb4cb0fa314",
+      "time": "2026-12-18T10:27:31Z",
+      "fix": false,
+      "files": [
+        "sklearn/metrics/tests/test_common.py"
+      ]
+    },
+    {
+      "sha": "a543a279456a607f104357b9fb445c2c197f090e",
+      "time": "2026-12-18T13:42:19Z",
+      "fix": false,
+      "files": [
+        "sklearn/tests/test_sample_weight_metaestimators.py",
+        "sklearn/utils/_test_common/instance_generator.py"
+      ]
+    },
+    {
+      "sha": "93818a7747ec0c65ffdfa55304f7aed449205c79",
+      "time": "2026-12-18T15:40:42Z",
+      "fix": false,
+      "files": [
+        "sklearn/utils/_test_common/instance_generator.py",
+        "sklearn/utils/estimator_checks.py"
+      ]
+    },
+    {
+      "sha": "6ba62a10e1e43b1ae03cdf6af56486d9b0bd84ad",
+      "time": "2026-12-18T18:45:08Z",
+      "fix": true,
+      "files": [
+        "sklearn/covariance/_graph_lasso.py",
+        "sklearn/covariance/tests/test_graphical_lasso.py",
+        "sklearn/linear_model/_coordinate_descent.py",
+        "sklearn/linear_model/_glm/_newton_solver.py",
+        "sklearn/linear_model/_glm/tests/test_newton_solver.py",
+        "sklearn/linear_model/tests/test_coordinate_descent.py"
+      ]
+    },
+    {
+      "sha": "4288ad56264b161249a24b43664d78ca8be8d910",
+      "time": "2026-12-18T20:14:26Z",
+      "fix": true,
+      "files": [
+        "sklearn/model_selection/_validation.py",
+        "sklearn/model_selection/tests/test_validation.py"
+      ]
+    },
+    {
+      "sha": "d9d9277014b11591f1786549be0dbfac04874af5",
+      "time": "2026-12-18T22:30:05Z",
+      "fix": false,
+      "files": [
+        "sklearn/linear_model/tests/test_coordinate_descent.py"
+      ]
+    },
+    {
+      "sha": "cd9d8243fbd1c45c498ebcd7cccdd120c3d1c757",
+      "time": "2026-12-19T07:13:33Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "17174f9619c4e6af698e2c8976b23fa0521aa0db",
+      "time": "2026-12-19T09:38:13Z",
+      "fix": true,
+      "files": [
+        "sklearn/svm/tests/test_svm.py"
+      ]
+    },
+    {
+      "sha": "ab2d03d8c810763992630ce095998ce7c8a65010",
+      "time": "2026-12-19T09:42:46Z",
+      "fix": true,
+      "files": [
+        "sklearn/mixture/tests/test_gaussian_mixture.py",
+        "sklearn/mixture/tests/test_mixture.py"
+      ]
+    },
+    {
+      "sha": "854f9b6db58f029afc0210a7a41cbe5e7e1868a5",
+      "time": "2026-12-19T09:55:07Z",
+      "fix": true,
+      "files": [
+        "sklearn/inspection/_plot/tests/test_boundary_decision_display.py"
+      ]
+    },
+    {
+      "sha": "f1a7d9c526c9aef06718ec2269e55a8e10ea5c95",
+      "time": "2026-12-19T10:02:05Z",
+      "fix": true,
+      "files": [
+        "sklearn/feature_extraction/tests/test_text.py"
+      ]
+    },
+    {
+      "sha": "3426b1c6a974eff135d8a36291f96203fad0a4db",
+      "time": "2026-12-20T09:09:05Z",
+      "fix": true,
+      "files": [
+        "sklearn/impute/tests/test_common.py",
+        "sklearn/impute/tests/test_impute.py",
+        "sklearn/impute/tests/test_knn.py"
+      ]
+    },
+    {
+      "sha": "1222726f6a6c39ed884fe592aa16f3b7fdec6dff",
+      "time": "2026-12-21T21:49:56Z",
+      "fix": false,
+      "files": [
+        "sklearn/cluster/_bicluster.py",
+        "sklearn/cluster/tests/test_bicluster.py",
+        "sklearn/cluster/tests/test_k_means.py",
+        "sklearn/datasets/_samples_generator.py",
+        "sklearn/decomposition/_pca.py",
+        "sklearn/decomposition/_truncated_svd.py",
+        "sklearn/decomposition/tests/test_pca.py",
+        "sklearn/decomposition/tests/test_truncated_svd.py",
+        "sklearn/feature_extraction/tests/test_text.py",
+        "sklearn/linear_model/tests/test_base.py",
+        "sklearn/linear_model/tests/test_huber.py",
+        "sklearn/linear_model/tests/test_logistic.py",
+        "sklearn/linear_model/tests/test_sgd.py",
+        "sklearn/linear_model/tests/test_sparse_coordinate_descent.py",
+        "sklearn/manifold/tests/test_isomap.py",
+        "sklearn/manifold/tests/test_spectral_embedding.py",
+        "sklearn/manifold/tests/test_t_sne.py",
+        "sklearn/neighbors/tests/test_nca.py",
+        "sklearn/preprocessing/tests/test_data.py",
+        "sklearn/preprocessing/tests/test_polynomial.py",
+        "sklearn/utils/fixes.py",
+        "sklearn/utils/tests/test_extmath.py",
+        "sklearn/utils/tests/test_fixes.py",
+        "sklearn/utils/tests/test_sparsefuncs.py",
+        "sklearn/utils/tests/test_testing.py",
+        "sklearn/utils/tests/test_validation.py"
+      ]
+    },
+    {
+      "sha": "cd808aafa8fbaa6e279c0e6c81090e8a46a977cb",
+      "time": "2026-12-21T22:36:04Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/tests/test_coordinate_descent.py"
+      ]
+    },
+    {
+      "sha": "5411886ab8963512b2a8fa9949bd07ec5099dc03",
+      "time": "2026-12-22T00:26:54Z",
+      "fix": true,
+      "files": [
+        "sklearn/utils/_array_api.py",
+        "sklearn/utils/tests/test_array_api.py"
+      ]
+    },
+    {
+      "sha": "61cad40820005a40d734b0c6b35c4b09d8aafafb",
+      "time": "2026-12-22T07:29:13Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_logistic.py"
+      ]
+    },
+    {
+      "sha": "f8b5af7c3b8b4187b2f27417239a2cfda7e332d9",
+      "time": "2026-12-22T12:00:24Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "db6cd10feea52df5cd35b126fb2212ced504e881",
+      "time": "2026-12-23T08:51:04Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "7f59323fe242cffb6eadf198f24b37e5cc5d768d",
+      "time": "2026-12-23T13:51:43Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "50481bbcb2556b040d1470ab90b8b99f38c43b93",
+      "time": "2026-12-24T01:07:30Z",
+      "fix": true,
+      "files": [
+        "sklearn/datasets/tests/test_openml.py",
+        "sklearn/datasets/tests/test_svmlight_format.py"
+      ]
+    },
+    {
+      "sha": "93210b049083992802bb4a977668906d9b74fbd8",
+      "time": "2026-12-24T03:28:05Z",
+      "fix": true,
+      "files": [
+        "sklearn/feature_selection/_univariate_selection.py",
+        "sklearn/feature_selection/tests/test_feature_select.py",
+        "sklearn/feature_selection/tests/test_from_model.py",
+        "sklearn/feature_selection/tests/test_rfe.py",
+        "sklearn/feature_selection/tests/test_variance_threshold.py"
+      ]
+    },
+    {
+      "sha": "a15d80b889682cc1b1a5f30ad14c4d66ad825e25",
+      "time": "2026-12-24T03:32:14Z",
+      "fix": true,
+      "files": [
+        "sklearn/gaussian_process/tests/test_gpc.py",
+        "sklearn/gaussian_process/tests/test_gpr.py"
+      ]
+    },
+    {
+      "sha": "d7914e80432c3d0ae44911ab67b4aeb0e3c2d391",
+      "time": "2026-12-24T03:45:37Z",
+      "fix": true,
+      "files": [
+        "sklearn/preprocessing/tests/test_common.py",
+        "sklearn/preprocessing/tests/test_data.py",
+        "sklearn/preprocessing/tests/test_discretization.py",
+        "sklearn/preprocessing/tests/test_encoders.py"
+      ]
+    },
+    {
+      "sha": "1198705f6d629fbedb6a0b77848f4f7efe0ade00",
+      "time": "2026-12-28T14:33:02Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "cea9b2e87346628cd2a41d460f3b84d570440aa4",
+      "time": "2026-12-28T14:34:29Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "d42d576f9e7bc59b37705a868c45a9311bbc98d6",
+      "time": "2026-12-28T15:47:12Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "fb8b5adbd82866a5d7c9f521e3d54180a08f77ee",
+      "time": "2026-12-28T16:20:11Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "56bd8ca33cd82c83da38e13240b8e7746d3b79c5",
+      "time": "2026-12-28T16:20:55Z",
+      "fix": false,
+      "files": []
+    },
+    {
+      "sha": "0693661b63f75d66d86ffa4382c37f1505c12f4d",
+      "time": "2026-12-29T06:27:21Z",
+      "fix": false,
+      "files": [
+        "sklearn/linear_model/_glm/tests/test_newton_solver.py"
+      ]
+    },
+    {
+      "sha": "6afecfc86c8d920887dc6a26f8a3bbb043d7393b",
+      "time": "2026-12-29T08:15:02Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_glm/glm.py"
+      ]
+    },
+    {
+      "sha": "663cf5f5592f0b22c5d54ae31bcb64a85baeaff6",
+      "time": "2026-12-29T19:40:30Z",
+      "fix": true,
+      "files": [
+        "sklearn/ensemble/_forest.py",
+        "sklearn/ensemble/_gb.py",
+        "sklearn/ensemble/tests/test_forest.py",
+        "sklearn/tree/_classes.py",
+        "sklearn/tree/_export.py",
+        "sklearn/tree/tests/test_export.py",
+        "sklearn/tree/tests/test_monotonic_tree.py",
+        "sklearn/tree/tests/test_split.py",
+        "sklearn/tree/tests/test_tree.py",
+        "sklearn/utils/_test_common/instance_generator.py"
+      ]
+    },
+    {
+      "sha": "97ac2013624427fc78f2e67aaf1e2641ec7a273b",
+      "time": "2026-12-29T22:34:52Z",
+      "fix": true,
+      "files": [
+        "sklearn/metrics/tests/test_common.py"
+      ]
+    },
+    {
+      "sha": "5339bb0965fddbb2d876ac25fd2688ac923c0417",
+      "time": "2026-12-29T22:38:21Z",
+      "fix": true,
+      "files": [
+        "sklearn/linear_model/_base.py",
+        "sklearn/linear_model/_coordinate_descent.py",
+        "sklearn/linear_model/tests/test_coordinate_descent.py"
+      ]
+    }
+  ]
+}
