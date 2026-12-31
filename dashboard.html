@@ -128,6 +128,11 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 .msg .cite{padding:1px 5px;color:var(--mint);font:inherit}
 .msg small{display:block;margin-bottom:6px}
 #chatSubject{overflow-wrap:anywhere}
+#accountRow{justify-content:flex-end;margin-bottom:10px}
+#accountRow:has(#accountName:empty){display:none}
+#savedPanel{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+#savedPanel p,#savedPanel .flex{margin-top:8px}
+#historyStatus{overflow-wrap:anywhere}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
@@ -135,8 +140,11 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <span class="tag" id="mode"></span>
 </nav></header>
 <main class="wrap">
+<div class="flex" id="accountRow"><span id="accountName" class="muted"></span>
+<a href="/auth/github" id="loginLink" class="mint" hidden>Sign in with GitHub</a>
+<button id="logoutLink" hidden>Sign out</button></div>
 <div id="importer">
-<div class="row"><label for="repoUrl">Analyze a public GitHub repository</label><small class="mint">V3 · Five languages</small></div>
+<div class="row"><label for="repoUrl">Analyze a public GitHub repository</label><small class="mint">V4 · Five languages</small></div>
 <div class="flex" id="importRow">
 <input id="repoUrl" type="url" placeholder="https://github.com/owner/repository" autocomplete="off" spellcheck="false" maxlength="500">
 <button id="analyze" class="primary">Analyze</button><button id="resetRepo">Reset demo</button>
@@ -169,7 +177,13 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <option value="hybrid">Hybrid search</option><option value="lexical">Keyword search</option></select></div><p id="help"></p><div class="flex" id="chatTools"><span class="mint" id="chatMode"></span>
 <button id="getModel" hidden>Download browser AI model</button>
 <label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label>
+<label id="hostedLabel" hidden><input id="hostedAI" type="checkbox"> Hosted AI · <span id="providerName"></span></label>
 <button id="clearChat">New chat</button><button id="saveChat" disabled>Export chat</button></div>
+<details id="savedPanel"><summary>Saved conversation</summary>
+<p>Save replaces the previous copy for this revision. Includes the last 25 questions, answers up to 4,000 characters and source references. Answers may contain code. Browser storage is shared on this device.</p>
+<div class="flex"><select id="destination" aria-label="Save location"><option value="browser">This browser</option></select>
+<button id="storeThread">Save conversation</button><button id="resumeThread">Restore</button><button id="deleteThread">Delete saved copy</button>
+<span id="historyStatus" class="mint" role="status"></span></div></details>
 <p class="mono" id="chatSubject"></p></div><div id="messages" aria-live="polite"></div>
 <div id="prompts" class="flex pad"></div>
 <div class="flex" id="nextQuestions"></div><form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
@@ -440,7 +454,7 @@ function message(text,user=false){
 }
 let turns=[],chatEpoch=0;
 function newChat(){
- chatEpoch++;
+ chatEpoch++;$('historyStatus').textContent='';
  turns=[];
  $('question').disabled=false;$('question').value='';
  $('chatSubject').textContent='';
@@ -468,7 +482,7 @@ $('getModel').onclick=async()=>{
  finally{$('getModel').disabled=false}
 };
 function renderAnswer(box,r,t){
- box.replaceChildren(el('small',r.mode==='device'?'On-device AI · check references':r.mode==='local-model'?'Local model · check references':'Indexed evidence','mint'));
+ box.replaceChildren(el('small',r.mode==='saved'?'Restored conversation':r.mode==='hosted'?'Hosted AI · check references':r.mode==='device'?'On-device AI · check references':r.mode==='local-model'?'Local model · check references':'Indexed evidence','mint'));
  const refs=t.sources.map((s,i)=>{
    const details=el('details','');
    details.append(el('summary','['+(i+1)+'] '+s.symbol+' · '+s.location));
@@ -514,7 +528,10 @@ async function ask(q){
    if(!r.sources?.length&&plan.explicit)r=repoChat.retrieve(data,plan,'hybrid');
   }else{
    r=repoChat.retrieve(data,plan,$('strategy').value);
-   if($('ai').checked&&r.sources?.length){
+   if($('hostedAI').checked&&r.sources?.length){
+    box.textContent='Generating a hosted answer…';
+    r=await cloudApp.generate(plan,r);
+   }else if($('ai').checked&&r.sources?.length){
     box.textContent='Generating a cited answer on device…';
     r=await repoChat.respond(window.LanguageModel,plan,r);
    }
@@ -616,6 +633,7 @@ function display(payload){
  newChat();
  $('getModel').hidden=true;
  $('chatMode').textContent=data.live?'Local Python server':'Search only · on-device model unavailable';
+ $('hostedAI').checked=false;$('savedPanel').open=false;
  resetForecast();resetQuality();resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
@@ -703,7 +721,10 @@ urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 /* BUNDLE_quality */
 /* BUNDLE_risk */
 /* BUNDLE_chat */
+/* BUNDLE_cloud */
 /* BUNDLE_studio */
 display(original);
+cloudApp.init();
+if(location.hash==='#assistant')page('assistant');
 </script>
 </html>

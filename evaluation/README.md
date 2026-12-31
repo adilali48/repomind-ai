@@ -6,10 +6,10 @@ The [16 development questions](search.json) identify an expected file and symbol
 | --- | ---: | ---: |
 | Original V3 keyword lookup | 7/16 | 8/16 |
 | New hybrid retrieval, metadata only | 7/16 | 8/16 |
-| Weighted keyword search with code | 13/16 | 16/16 |
-| Hybrid search with code | 13/16 | 16/16 |
+| Weighted keyword search with code | 14/16 | 16/16 |
+| Hybrid search with code | 14/16 | 16/16 |
 
-The largest measured gain came from access to source text. Hybrid mode tied the new keyword mode. The three first-result misses involved model training, ranking tie breaks and changed-line counts. For the tie-break question, the new file-risk test ranks first and the expected CI metrics function ranks second. These questions guided tuning on a single project. A separate, unseen collection of repositories and queries would be needed to assess generalization.
+The largest measured gain came from access to source text. Hybrid mode tied the new keyword mode. The two first-result misses involved ranking tie breaks and changed-line counts. For the tie-break question, the new file-risk test ranks first and the expected CI metrics function ranks second. These questions guided tuning on a single project. A separate, unseen collection of repositories and queries would be needed to assess generalization.
 
 ## Reproduce
 

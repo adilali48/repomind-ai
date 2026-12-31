@@ -35,7 +35,7 @@ def render(bot, name, selected=None, live=False, include_context=False, demo=Fal
     if demo:
         payload["replay"] = json.loads((HERE / "web/history.json").read_text(encoding="utf8"))
     template = (HERE / "dashboard.html").read_text(encoding="utf8")
-    for bundle in ("python", "parsers", "languages", "github", "search", "analysis", "tasks", "testgen", "docs", "quality", "risk", "chat", "studio"):
+    for bundle in ("python", "parsers", "languages", "github", "search", "analysis", "tasks", "testgen", "docs", "quality", "risk", "chat", "cloud", "studio"):
         script = (HERE / "web" / (bundle + ".js")).read_text(encoding="utf8")
         template = template.replace("/* BUNDLE_" + bundle + " */", script)
     return template.replace("DASHBOARD_PAYLOAD", json.dumps(payload).replace("<", r"\u003c"))

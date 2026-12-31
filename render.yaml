@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: repomind-ai-v4
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./server/Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: repomind-v4-db
+          property: connectionString
+databases:
+  - name: repomind-v4-db
+    plan: free
+    region: oregon

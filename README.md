@@ -4,15 +4,21 @@
 
 **Which tests should run first after a code change?** RepoMind traces import paths to affected modules, suggests test files and shows the evidence behind each recommendation. It can compare two Git revisions, including dependencies that disappeared when a module was deleted.
 
-## V3 · Review Studio
+## V4 · Saved conversations and optional hosting
+
+In **Assistant → Saved conversation**, save the last 25 turns, restore the thread after a reload or delete the saved copy. Answers are limited to 4,000 characters per turn. Browser storage is local to this device and shared with anyone using the same browser profile. Keep sensitive content out of saved chats.
+
+The [FastAPI service](server/README.md) adds optional GitHub sign-in, account storage in PostgreSQL and opt-in hosted replies. Configure the OAuth app and provider on the server. The public GitHub Pages demo offers browser storage and optional on-device generation.
+
+## Review Studio
 
 Open **Studio** to combine proposed edits, inspect the shortest paths to tests, export a review as Markdown, or print to PDF. Select a module to generate interview questions, download a repository guide, or draft portfolio notes. Test reachability counts modules imported by test files, directly or transitively. It cannot measure executed lines.
 
 After importing a public repo, use **Studio → Compare** to enter a PR number such as `#12` or a branch name. Changed paths are projected onto the loaded revision. Check the unmatched files before acting. PR review uses the first 100 changed files and branch comparison uses up to 300. This review is read-only. **Load recent commits** shows up to 20 commit messages and the largest author share in that window.
 
-**Assistant** offers hybrid and keyword retrieval. Try “How are shortest paths found with BFS?” and expand the first reference to inspect the source. Hybrid search combines weighted terms, latent similarity and import relationships. Both modes placed the expected function first on 13 of 16 development questions. [Evaluation and limitations](evaluation/README.md).
+**Assistant** offers hybrid and keyword retrieval. Try “How are shortest paths found with BFS?” and expand the first reference to inspect the source. Hybrid search combines weighted terms, latent similarity and import relationships. Both modes placed the expected function first on 14 of 16 development questions. [Evaluation and limitations](evaluation/README.md).
 
-**Repository chat** remembers the last subject. Ask “Who calls it?”, “Which tests cover it?” or “Explain [2]” to follow a reference from the preceding answer. Select a citation to inspect the evidence. Suggested tests come from static import paths. Use **New chat** to forget the thread or **Export chat** to save questions, answers and references as text. Changing repositories or reloading clears the conversation.
+**Repository chat** remembers the last subject. Ask “Who calls it?”, “Which tests cover it?” or “Explain [2]” to follow a reference from the preceding answer. Select a citation to inspect the evidence. Suggested tests come from static import paths. Use **New chat** to forget the thread or **Export chat** to save questions, answers and references as text. Changing repositories or reloading clears the open thread. Explicitly saved copies remain available for the same revision.
 
 On the public site, generated answers require a compatible browser with an available LanguageModel. When supported, you can explicitly download the browser model and enable **Explain with on-device AI**. The model receives up to five current sources and, for follow-ups, up to three prior questions and subject locations. Prior answers are excluded from the evidence. Missing or out-of-range reference numbers trigger a fallback to indexed results. Verify claims against the referenced lines. Without a compatible model the site displays retrieved evidence only. The local Python server also supports a loopback model as described below.
 
