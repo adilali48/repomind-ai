@@ -12,7 +12,9 @@ After importing a public repo, use **Studio → Compare** to enter a PR number s
 
 **Assistant** offers hybrid and keyword retrieval. Try “How are shortest paths found with BFS?” and expand the first reference to inspect the source. Hybrid search combines weighted terms, latent similarity and import relationships. Both modes placed the expected function first on 13 of 16 development questions. [Evaluation and limitations](evaluation/README.md).
 
-Imported files can return snippets. When an on-device LanguageModel is already available in the browser, an optional checkbox enables generated explanations for retrieved symbols. The client checks citation numbers and falls back to indexed findings if generation fails. Verify answers against the code.
+**Repository chat** remembers the last subject. Ask “Who calls it?”, “Which tests cover it?” or “Explain [2]” to follow a reference from the preceding answer. Select a citation to inspect the evidence. Suggested tests come from static import paths. Use **New chat** to forget the thread or **Export chat** to save questions, answers and references as text. Changing repositories or reloading clears the conversation.
+
+On the public site, generated answers require a compatible browser with an available LanguageModel. When supported, you can explicitly download the browser model and enable **Explain with on-device AI**. The model receives up to five current sources and, for follow-ups, up to three prior questions and subject locations. Prior answers are excluded from the evidence. Missing or out-of-range reference numbers trigger a fallback to indexed results. Verify claims against the referenced lines. Without a compatible model the site displays retrieved evidence only. The local Python server also supports a loopback model as described below.
 
 ## File risk benchmark
 

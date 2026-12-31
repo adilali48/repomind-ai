@@ -121,6 +121,13 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 #fileBench .mono{font-size:12px}
 #fileBench select{max-width:100%}
 #fileBench .keyCount{font-size:32px;letter-spacing:-1px}
+#chatTools{margin-top:12px}
+#chatTools button,#nextQuestions button{padding:6px 10px;font-size:13px}
+#nextQuestions{padding:0 18px 12px}
+#nextQuestions:empty{display:none}
+.msg .cite{padding:1px 5px;color:var(--mint);font:inherit}
+.msg small{display:block;margin-bottom:6px}
+#chatSubject{overflow-wrap:anywhere}
 </style>
 <header><nav class="wrap">
 <strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="#5ae6ba" stroke-width="2.5"><path d="M5 9 16 3l11 6v14l-11 6-11-6Z M5 9l11 7 11-7M16 16v13M10 6l12 7v6"/></svg>RepoMind<span class="mint">AI</span></strong>
@@ -159,9 +166,13 @@ main{padding-top:17px}.pad,.top{padding:14px}.legend{gap:8px;font-size:11px}#map
 <section id="report" hidden><div class="card pad"><h2>Recommended tests</h2><div id="suggestions"></div></div>
 <div class="card pad"><h2>Shortest impact paths</h2><p>Arrows point to modules that import the preceding module.</p><div id="paths"></div></div></section>
 <section id="assistant" hidden><div class="card"><div class="top"><div class="row"><h2 id="assistantTitle"></h2><select id="strategy" aria-label="Retrieval method">
-<option value="hybrid">Hybrid search</option><option value="lexical">Keyword search</option></select></div><p id="help"></p><label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label></div><div id="messages" aria-live="polite"></div>
+<option value="hybrid">Hybrid search</option><option value="lexical">Keyword search</option></select></div><p id="help"></p><div class="flex" id="chatTools"><span class="mint" id="chatMode"></span>
+<button id="getModel" hidden>Download browser AI model</button>
+<label id="aiLabel" hidden><input id="ai" type="checkbox"> Explain with on-device AI</label>
+<button id="clearChat">New chat</button><button id="saveChat" disabled>Export chat</button></div>
+<p class="mono" id="chatSubject"></p></div><div id="messages" aria-live="polite"></div>
 <div id="prompts" class="flex pad"></div>
-<form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
+<div class="flex" id="nextQuestions"></div><form class="flex"><input id="question" required maxlength="500" placeholder="Ask about a file or function…" aria-label="Question"><button class="primary">Send ↑</button></form></div></section>
 <section id="forecast" hidden>
 <div class="card pad">
 <div class="row"><h2>Git history forecast</h2>
@@ -427,43 +438,98 @@ function message(text,user=false){
  const node=el('div',text,'msg'+(user?' user':''));
  $('messages').append(node);$('messages').scrollTop=$('messages').scrollHeight;return node;
 }
+let turns=[],chatEpoch=0;
+function newChat(){
+ chatEpoch++;
+ turns=[];
+ $('question').disabled=false;$('question').value='';
+ $('chatSubject').textContent='';
+ $('saveChat').disabled=true;
+ $('nextQuestions').replaceChildren();
+ $('messages').replaceChildren();
+ message('Ask about '+data.name+'. Follow up with “Who calls it?” or refer to a source like [2].');
+}
+$('clearChat').onclick=newChat;
+$('saveChat').onclick=()=>saveText('repository-chat.txt',[data.name,data.sha||'Local snapshot',
+ ...turns.map(t=>['You · '+t.question,t.answer,...t.sources.map((s,i)=>'['+(i+1)+'] '+s.symbol+' · '+s.location)].join('\n'))].join('\n\n'));
+function readyModel(){
+ $('aiLabel').hidden=false;$('taskLabel').hidden=false;$('getModel').hidden=true;
+ $('chatMode').textContent='On-device AI available';
+ enableRefactors();enableCaseAI();enableDocAI();enableQualityAI();
+}
+$('getModel').onclick=async()=>{
+ const snapshot=data;
+ $('getModel').disabled=true;$('chatMode').textContent='Preparing local model…';
+ try{
+   const model=await window.LanguageModel.create();
+   model.destroy();
+   if(data===snapshot){readyModel();$('ai').checked=true}
+ }catch{if(data===snapshot)$('chatMode').textContent='Model unavailable · search remains active'}
+ finally{$('getModel').disabled=false}
+};
+function renderAnswer(box,r,t){
+ box.replaceChildren(el('small',r.mode==='device'?'On-device AI · check references':r.mode==='local-model'?'Local model · check references':'Indexed evidence','mint'));
+ const refs=t.sources.map((s,i)=>{
+   const details=el('details','');
+   details.append(el('summary','['+(i+1)+'] '+s.symbol+' · '+s.location));
+   if(s.why)details.append(el('small',s.why));
+   details.append(el('pre',s.snippet?s.snippet+(s.truncated?'…':''):
+     ['Imports: '+(s.imports?.join(', ')||'none indexed'),'Definitions: '+(s.definitions?.join(', ')||s.symbol)].join('\n')));
+   if(data.sha&&s.file){
+     const link=el('a','Open source on GitHub ↗','mint');
+     link.href='https://github.com/'+data.name+'/blob/'+data.sha+'/'+s.file.split('/').map(encodeURIComponent).join('/')+(s.line?'#L'+s.line+'-L'+s.end:'');
+     link.target='_blank';link.rel='noopener noreferrer';details.append(link);
+   }
+   return details;
+ });
+ for(const part of r.answer.split(/(\[\d+\])/g)){
+   const ref=/^\[\d+\]$/.test(part)&&refs[Number(part.slice(1,-1))-1];
+   if(!ref){box.append(part);continue}
+   const cite=button(part,()=>{ref.open=true;ref.scrollIntoView({block:'nearest'})});
+   cite.className='cite';box.append(cite);
+ }
+ box.append(...refs);
+ for(const warning of r.warnings||[])box.append(el('p',warning));
+ $('chatSubject').textContent=t.anchor?'Current subject · '+t.anchor.location:'';
+ $('nextQuestions').replaceChildren();
+ if(t.anchor){
+   const prompts=t.anchor.symbol==='Module'?['What imports it?','Which tests cover it?']:['Who calls it?','Which tests cover it?','Explain it in detail'];
+   for(const prompt of prompts)$('nextQuestions').append(button(prompt,()=>ask(prompt)));
+ }
+}
 async function ask(q){
  if(!q||$('question').disabled)return;
- $('question').value='';$('question').disabled=true;message(q,true);
- const box=message('Searching…'), snapshot=data;
+ const epoch=chatEpoch,plan=repoChat.plan(data,q,turns,root);
+ $('question').value='';message(q,true);
+ if(plan.error){message(plan.error);return}
+ $('question').disabled=true;
+ const box=message('Retrieving evidence…');
  try{
   let r;
-  if(data.live){
-   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-RepoMind':'1'},body:JSON.stringify({question:q})});
+  if(data.live&&!plan.graph){
+   const query=plan.anchor?((plan.topic||'')+' '+plan.file+' '+plan.query).slice(0,500):q;
+   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-RepoMind':'1'},body:JSON.stringify({question:query})});
    if(!response.ok)throw Error();
    r=await response.json();
+   if(!r.sources?.length&&plan.explicit)r=repoChat.retrieve(data,plan,'hybrid');
   }else{
-   r=workspace.answer(data,q,root,$("strategy").value);
-   if($('ai').checked){
-    try{r=await workspace.generate(window.LanguageModel,q,r)}
-    catch{r.warnings=['AI unavailable or references invalid. Showing indexed evidence.']}
+   r=repoChat.retrieve(data,plan,$('strategy').value);
+   if($('ai').checked&&r.sources?.length){
+    box.textContent='Generating a cited answer on device…';
+    r=await repoChat.respond(window.LanguageModel,plan,r);
    }
   }
-  if(snapshot!==data)return;
-  box.textContent=r.answer;
-  for(const [i,s] of (r.sources||[]).entries()){
-   const ref='['+(i+1)+'] '+s.symbol+' · '+s.location;
-   if(s.snippet){
-    const details=el('details','');
-    details.append(el('summary',ref));
-    if(s.why)details.append(el('small',s.why));
-    details.append(el('pre',s.snippet+(s.truncated?'…':'')));
-    if(data.sha&&s.file){
-     const link=el('a','Open source on GitHub ↗','mint');
-     link.href='https://github.com/'+data.name+'/blob/'+data.sha+'/'+s.file.split('/').map(encodeURIComponent).join('/')+'#L'+s.line+'-L'+s.end;
-     link.target='_blank';link.rel='noopener noreferrer';details.append(link);
-    }
-    box.append(details);
-   }else box.append(el('div',ref,'mono blue'));
+  if(epoch!==chatEpoch)return;
+  const turn=repoChat.turn(plan,r);
+  turns.push(turn);$('saveChat').disabled=false;
+  renderAnswer(box,r,turn);
+ }catch{box.textContent='Could not complete the question. Check the local assistant or try another query.'}
+ finally{
+  if(epoch===chatEpoch){
+   $('question').disabled=false;
+   if(!$('assistant').hidden){box.scrollIntoView({block:'nearest'});$('question').focus({preventScroll:true})}
   }
-  for(const warning of r.warnings||[])box.append(el('p',warning));
- }catch{box.textContent='Cannot reach the local assistant. Check the dashboard server.'}
- finally{$('question').disabled=false;if(snapshot!==data)return;box.scrollIntoView({block:'nearest'});$('question').focus({preventScroll:true})}
+ }
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();ask($('question').value.trim())};
 const projects=original.fileResults;
@@ -545,18 +611,25 @@ function display(payload){
  $('mode').textContent=data.sha?'GitHub · '+data.sha.slice(0,7):data.live?'Local server':'Demo snapshot';
  $('warning').textContent=data.warnings.join('\n');
  $('strategy').hidden=data.live;
- $('assistantTitle').textContent=data.live?'Local Python assistant':'Code search & explanations';
+ $('assistantTitle').textContent='Repository chat';
  $('help').textContent=data.live?'Ask a question and expand the references to inspect code.':'Search by purpose or symbol. Expand a reference for evidence. Hybrid mode combines keywords, latent similarity and import links.';
- $('messages').replaceChildren();
+ newChat();
+ $('getModel').hidden=true;
+ $('chatMode').textContent=data.live?'Local Python server':'Search only · on-device model unavailable';
  resetForecast();resetQuality();resetDocuments();clearCases();$('findings').replaceChildren();$('saveChecks').onclick=null;$('taskResult').textContent='';$('taskLabel').hidden=true;$('taskAI').checked=false;
  $('ai').checked=false;$('aiLabel').hidden=true;
  if(!data.live&&window.LanguageModel?.availability)window.LanguageModel.availability().then(v=>{
-  if(data===payload&&v==='available'){$('aiLabel').hidden=false;$('taskLabel').hidden=false;enableRefactors();enableCaseAI();enableDocAI();enableQualityAI();}
+  if(data!==payload)return;
+  if(v==='available')readyModel();
+  if(v==='downloadable'||v==='downloading'){
+   $('getModel').hidden=false;
+   $('chatMode').textContent='Optional browser model · large download';
+  }
  }).catch(()=>{});
  currentData=null;
  $('revision').value='';$('diffResult').textContent='';$('printText').textContent='';
  $('question').value='';
- message('Choose a question below or enter a symbol from '+data.name+'.');
+
  setRoot(data.selected);chart();page('overview');
 }
 const urlBox=$('repoUrl');
@@ -629,6 +702,7 @@ urlBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();analyzeRepo()}};
 /* BUNDLE_docs */
 /* BUNDLE_quality */
 /* BUNDLE_risk */
+/* BUNDLE_chat */
 /* BUNDLE_studio */
 display(original);
 </script>
